@@ -3653,9 +3653,9 @@ EMAIL_PREVIEW_TOKENS = {
     "board_riders": "38",
     "board_businesses": "96",
     "cta_label": "Book a 15-minute walkthrough",
-    "cta_url": "https://pinnedflow.app/psv",
-    "cta_url_plain": "pinnedflow.app/psv",
-    "meeting_url": "https://pinnedflow.app/psv",
+    "cta_url": "https://pinnedflow.app/partners",
+    "cta_url_plain": "pinnedflow.app/partners",
+    "meeting_url": "https://pinnedflow.app/partners",
     "help_line": "Questions? support@pinnedflow.app · 0141 677 677 · " + SUPPORT_HOURS,
     "company_legal_name": "Pinned Apex Limited",
     "postal_address": "Popman House, Nyakatch Lane, Nairobi CBD · P.O. Box 966–00200",
@@ -3744,8 +3744,8 @@ EMAIL_PREVIEW_TOKENS = dict(EMAIL_PREVIEW_TOKENS, **{
 EMAIL_PREVIEW_OVERRIDES = {
     "psv-pitch.html": {
         "cta_label": "Book a 15-minute walkthrough",
-        "cta_url": "https://pinnedflow.app/psv",
-        "cta_url_plain": "pinnedflow.app/psv",
+        "cta_url": "https://pinnedflow.app/partners",
+        "cta_url_plain": "pinnedflow.app/partners",
     },
 }
 
