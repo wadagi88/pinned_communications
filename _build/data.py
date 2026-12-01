@@ -238,7 +238,7 @@ TOUCHPOINTS = [
       msgs=[
           ("sms", "Refund sent: Ksh {{amount}} for {{code}}. It reaches your M-Pesa number within 3 working days."),
       ],
-      rules=["Currency is written Ksh, consistently, everywhere. Today the templates mix 'KSh', 'KES' and 'Ksh'.",
+      rules=["Currency is written Ksh, consistently, everywhere, and with a space before the number (Ksh 1,200). Today the templates mix 'KSh', 'KES' and 'Ksh'.",
              "Every money message states the arrival window."]),
 
     T(id="S6", lane="sender", stage="Exception", name="Delivery did not complete",
@@ -878,7 +878,11 @@ GLOSSARY = [
     ("batch eligibility", "offers"), ("heartbeat", "online / offline"),
     ("floated back", "gone back to the job pool"), ("vhost", "your station, your location"),
     ("pod", "pod — it is on the hardware, customers learn it"),
-    ("KES / KSh / Ksh", "Ksh, everywhere, no exceptions"),
+    ("KES / KSh / Ksh", "Ksh, everywhere, no exceptions — and a space before the number: "
+                       "Ksh 1,200, never Ksh1,200. Thousands take a comma, the amount takes "
+                       "no decimals. Notifications::FormatHelper.format_money in pinned-core "
+                       "is the implementation of this line; the web pages were brought into "
+                       "line with it on 1 December 2026."),
     ("parcel", "parcel — never 'package', never 'item', never 'shipment'"),
     ("trip", "trip — the app's word for the delivery and its fee (SENDER_APP_V2_SURFACES.md). "
              "It stays in the app, where a button can carry it. In an SMS, say what the person is "
