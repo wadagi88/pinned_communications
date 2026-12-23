@@ -1359,20 +1359,35 @@ def wa_bubbles(msgs):
         elif t == "human":
             out.append('<p class="wa-join">%s</p>' % e(m["x"]))
         elif t == "note":
-            out.append('<p class="wa-inline-note">%s</p>' % e(m["x"]))
+            out.append('<p class="ph-note">%s</p>' % e(m["x"]))
         elif t == "end":
-            out.append('<div class="wa-end"><span class="lbl">Ends here</span>'
+            out.append('<div class="ph-end"><span class="lbl">Ends here</span>'
                        '<p>%s</p></div>' % e(m["x"]))
     return "".join(out)
 
 
 def wa_thread(th):
+    """One path, inside a handset. Annotations (the terminal state, and any
+    note about where a path rejoins another) sit UNDER the device, never in
+    the chat — the screen shows only what WhatsApp would actually show."""
+    inside = [m for m in th["msgs"] if m["t"] not in ("end", "note")]
+    after = [m for m in th["msgs"] if m["t"] in ("end", "note")]
     return """
-<div class="wa">
-  <p class="wa-cap">%s</p>
-  <div class="wa-hd"><span class="wa-av">P</span><span><b>Pinned Flow</b><i>Business account</i></span></div>
-  <div class="wa-body">%s</div>
-</div>""" % (e(th["cap"]), wa_bubbles(th["msgs"]))
+<div class="ph">
+  <p class="ph-cap">%s</p>
+  <div class="ph-dev"><div class="ph-scr">
+    <div class="ph-bar"><span>09:41</span><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>
+    <div class="wa-hd">
+      <svg class="wa-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="wa-av">P</span>
+      <span class="wa-who"><b>Pinned Flow</b><i>online</i></span>
+      <span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+    <div class="wa-body">%s</div>
+    <div class="ph-input"><span class="ph-plus">+</span><span class="ph-field">Message</span><span class="ph-mic"></span></div>
+  </div></div>
+  %s
+</div>""" % (e(th["cap"]), wa_bubbles(inside), wa_bubbles(after))
 
 
 def build_whatsapp():
@@ -1404,12 +1419,22 @@ def build_whatsapp():
                    for a, d in D.WA_MENU["rows"])
     body += section("03", "The menu", None, """
 <div class="wa-split">
-  <div class="wa wa-solo">
+  <div class="ph ph-plain">
+    <div class="ph-dev"><div class="ph-scr">
+    <div class="ph-bar"><span>09:41</span><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>
+    <div class="wa-hd">
+      <svg class="wa-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="wa-av">P</span>
+      <span class="wa-who"><b>Pinned Flow</b><i>online</i></span>
+      <span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
     <div class="wa-body">
       <p class="wa-k">List message</p>
       <div class="wa-btns"><span class="wa-btn">%s<em>%d</em></span></div>
       <div class="wa-sheet"><p class="wa-sheet-t">%s</p>%s</div>
     </div>
+    <div class="ph-input"><span class="ph-plus">+</span><span class="ph-field">Message</span><span class="ph-mic"></span></div>
+    </div></div>
   </div>
   <div>
     <p>%s</p>
@@ -1426,7 +1451,9 @@ def build_whatsapp():
              max(len(d) for _, d in D.WA_MENU["rows"])))
 
     for f in D.WA_FLOWS:
-        body += section(f["n"], f["row"], f["lede"],
+        body += section(f["n"], f["row"],
+                        "%s <b>%d paths, every one of them terminal.</b>"
+                        % (f["lede"], len(f["threads"])),
                         '<div class="wa-set">%s</div>'
                         % "".join(wa_thread(t) for t in f["threads"]))
 

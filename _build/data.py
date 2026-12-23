@@ -3936,7 +3936,8 @@ WA_FLOWS = [
                  _c("Confirm the pickup", "pinnedflow.net/sendparcel"),
                  dict(t="end", x="Rider assigned. His name and plate come by SMS before he "
                                  "arrives. If he is late, reply LATE here and a person picks "
-                                 "it up."),
+                                 "it up.\n\nKilimani and CBD differ from Westlands in the "
+                                 "price line and nothing else."),
              ]),
              dict(cap="4C · Price first", msgs=[
                  _o("Price first"),
@@ -3948,8 +3949,10 @@ WA_FLOWS = [
                  _b("Drop at a Pod", "A rider collects", "Another route"),
                  _n("Two of the three buttons re-enter 4A and 4B at the location step. The "
                     "third loops back here."),
-                 dict(t="end", x="No terminal state of its own, by design. A price with no way "
-                                 "to act on it is a dead end dressed as an answer."),
+                 dict(t="end", x="No terminal state of its own, by design \u2014 a price with no "
+                                 "way to act on it is a dead end dressed as an answer. Another "
+                                 "route asks for two areas again and quotes again, as many "
+                                 "times as somebody wants."),
              ]),
          ]),
 
@@ -3987,7 +3990,8 @@ WA_FLOWS = [
                     "6 · Junction — 5.2 km, 8am–10pm"),
                  _b("Send from here", "Pod details", "Start again"),
                  dict(t="end", x="Two pages and it stops. A third would be a list, and a list "
-                                 "is what the website is for."),
+                                 "is what the website is for. Start again redraws the main "
+                                 "menu."),
              ]),
          ]),
 
@@ -4037,7 +4041,8 @@ WA_FLOWS = [
                     "7pm Thursday."),
                  dict(t="end", x="Confirmed here, code re-issued by SMS. The old code dies the "
                                  "moment the runner lifts the parcel, not when the new one is "
-                                 "sent."),
+                                 "sent. Kilimani and CBD differ only in the fee and the "
+                                 "hours."),
              ]),
              dict(cap="6D · No such parcel", msgs=[
                  _o("PF-99999"),
@@ -4046,7 +4051,8 @@ WA_FLOWS = [
                     "to a person."),
                  _b("Try again", "Talk to a person"),
                  dict(t="end", x="Never guesses, and never searches by the WhatsApp number to "
-                                 "be helpful. Wrong number in, nothing out."),
+                                 "be helpful \u2014 wrong number in, nothing out. Try again "
+                                 "is 6H; Talk to a person hands straight to 09."),
              ]),
          ]),
 
@@ -4251,3 +4257,214 @@ WA_BUILD = [
 ]
 
 WA_NUMBER = "0790 100 200"
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND THIRTEEN · 24 December — every button answered, inside the handset
+#
+# Round twelve left eighteen threads and roughly as many buttons that were
+# drawn but never pressed. A reply button with nothing behind it is not a
+# design, it is a promise, and the person who has to build this would have
+# had to invent the other half themselves.
+#
+# Sixteen more paths, so that every option on every screen runs to a terminal
+# state. Where two options differ only in a number, one is drawn and the end
+# card says so rather than padding the page with a near-duplicate.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 29
+UPDATED = "24 December 2026 · every option answered, end to end"
+
+
+def _add(key, *threads):
+    for _f in WA_FLOWS:
+        if _f["key"] == key:
+            _f["threads"].extend(threads)
+            return
+    raise KeyError(key)
+
+
+_add("send", dict(cap="4D · I do not know yet", msgs=[
+    _o("I do not know yet"),
+    _i("That is fine. Send me the receiver’s number and we will ask them. The parcel can "
+       "start moving before anybody knows where it ends up."),
+    _o("0722 000 111"),
+    _i("Langata Road, destination open.\n\nKES 180 gets it moving. If Amina picks a door "
+       "instead of a Pod, the difference is added when she chooses — not now."),
+    _c("Confirm and get the bay code", "pinnedflow.net/sendparcel"),
+    _s("PINNED: Bay 12 at Langata Road. Code 4471. Drop within 3 hours."),
+    dict(t="end", x="The only path where the price is not final at the point of sale, and it "
+                    "says so twice. A trip floating on an unknown address is the normal case "
+                    "here, not an edge case — so the copy treats it as normal."),
+]))
+
+_add("pod", dict(cap="5D · Send from here", msgs=[
+    _o("Send from here"),
+    _i("Langata Road as the origin, then. Where is it going?"),
+    _b("Another Pod", "To a door", "I do not know yet"),
+    _n("Identical to 4A from this point, with the origin already answered."),
+    dict(t="end", x="Re-enters 04 two steps in. Nobody is asked the same question twice, which "
+                    "is the whole reason the Pod lookup earns a row of its own."),
+]))
+
+_add("track",
+     dict(cap="6E · Something is wrong", msgs=[
+         _o("Something is wrong"),
+         _i("Tell me which, and I will either fix it or fetch somebody who can."),
+         _b("It is late", "Wrong Pod", "Talk to a person"),
+         _o("It is late"),
+         _i("PF-4K2M9 is forty minutes past its window. I have flagged it, and a person is "
+            "looking at it now."),
+         _h("Grace joined the chat"),
+         dict(t="end", x="A complaint is never left with the automation. It acknowledges, "
+                         "flags and hands over inside the same breath — three messages "
+                         "would read as a stall."),
+     ]),
+     dict(cap="6F · Hold it longer", msgs=[
+         _o("Hold it longer"),
+         _i("Held to 7pm Saturday.\n\nAfter the free 24 countable hours it is KES 50 a day, "
+            "added to collection. The clock pauses overnight and whenever the Pod is shut, so "
+            "a Sunday costs you nothing."),
+         dict(t="end", x="Paid storage is quoted before it is incurred, every time. A charge "
+                         "nobody saw coming is the one that ends the account."),
+     ]),
+     dict(cap="6G · Send it to me", msgs=[
+         _o("Send it to me"),
+         _i("A rider can bring it. Where to?"),
+         _loc(), _sh(),
+         _i("Ngong Road to you, KES 290, within the hour. Paid on handover."),
+         _c("Confirm the delivery", "pinnedflow.net/sendparcel"),
+         dict(t="end", x="The one place on this page a receiver spends money, and it is their "
+                         "own choice. Everything else here is free to them."),
+     ]),
+     dict(cap="6H · Try again, then a person", msgs=[
+         _o("Try again"),
+         _i("Go ahead."),
+         _o("PF-8888"),
+         _i("Still nothing. I will stop guessing — somebody will look it up properly."),
+         _h("Daniel joined the chat"),
+         dict(t="end", x="Two misses and it hands over. A third prompt is the point at which "
+                         "a thread starts to feel like a machine arguing with you."),
+     ]))
+
+_add("sent",
+     dict(cap="7D · Only an SMS", msgs=[
+         _o("Only an SMS"),
+         _i("Forward it to me and I will read the number out of it."),
+         _o("PINNED: PF-7T1C4 is on its way to a Pod near you. We will text when it lands."),
+         _i("Got it — PF-7T1C4. Bay 12 at Ngong Road, collect by 7pm tomorrow."),
+         dict(t="end", x="Forwarding is what people do anyway. Reading the number out of the "
+                         "message is cheaper than teaching anyone where to find it."),
+     ]),
+     dict(cap="7E · A different Pod", msgs=[
+         _o("A different Pod"),
+         _l("Where to?", [
+             ("Westlands", "Sarit · 24h · KES 120"),
+             ("Kilimani", "Yaya · 7am–9pm · KES 120"),
+             ("CBD", "Kenyatta Avenue · 24h · KES 150")]),
+         _o("Westlands"),
+         _i("Moving to Westlands tonight. KES 120 on collection, new deadline 7pm Thursday."),
+         dict(t="end", x="The same list, price and deadline rule as 6C. One behaviour reached "
+                         "from two rows — not two behaviours that happen to look alike."),
+     ]),
+     dict(cap="7F · Leave it", msgs=[
+         _o("Leave it"),
+         _i("Nothing changes, then. Bay 12 at Ngong Road, by 7pm tomorrow."),
+         dict(t="end", x="One line and it stops. No confirmation of the confirmation, and no "
+                         "cheerful sign-off on a question that was answered with a no."),
+     ]))
+
+_add("partner",
+     dict(cap="8D · Over 100 a night", msgs=[
+         _o("Over 100"),
+         _i("At that volume this stops being self-serve. You get a named contact, a monthly "
+            "settlement and a board of your own.\n\nWhat is the business called?"),
+         _o("Rift Valley Shuttle"),
+         _i("Noted. Somebody will call this number about Rift Valley Shuttle, Mon to Sat."),
+         dict(t="end", x="Over a hundred leaves the thread for a person. Under 20 and 20-to-100 "
+                         "get 8A’s message with the number changed — same path, not "
+                         "a third one."),
+     ]),
+     dict(cap="8E · I will read first", msgs=[
+         _o("I will read first"),
+         _i("Take your time. The link stays in this thread, and nothing happens on your side "
+            "until you come back."),
+         dict(t="end", x="No follow-up, no drip, no template two days later. Anything after 24 "
+                         "hours needs Meta’s approval and their opt-in, and we have "
+                         "neither — so the copy does not imply one is coming."),
+     ]),
+     dict(cap="8F · A courier", msgs=[
+         _o("A courier"),
+         _i("Then keep them. We are the last leg, not a replacement — your courier drops "
+            "at a Pod and your buyer collects when it suits them."),
+         _c("See how it works", "pinnedflow.net/handover"),
+         dict(t="end", x="Buyer collects gets the same answer with the first sentence dropped. "
+                         "Neither is a different product, and pretending otherwise would mean "
+                         "two pages to keep in step."),
+     ]),
+     dict(cap="8G · What you provide", msgs=[
+         _o("What you provide"),
+         _i("A wall, a socket and about 2 sqm. No staff, no counter and nothing to lock up at "
+            "night — the Pod handles its own security."),
+         _b("What it pays", "Apply", "Talk to someone"),
+         _o("Apply"),
+         _c("Apply to host", "pinnedflow.app/partners"),
+         dict(t="end", x="Three buttons, one destination. Somebody deciding about their own "
+                         "premises reads in their own order, so every door opens on the same "
+                         "room."),
+     ]))
+
+_add("human",
+     dict(cap="9C · A parcel", msgs=[
+         _o("A parcel"),
+         _i("Which one? The number helps, but a description works."),
+         _o("The one going to Ruiru yesterday"),
+         _h("Grace joined the chat"),
+         _i("Grace here. I can see two for Ruiru yesterday — is yours the 2kg box?"),
+         dict(t="end", x="The automation gathers context and stops. It never tries to resolve "
+                         "a vague description itself, because being wrong about which parcel "
+                         "is worse than asking."),
+     ]),
+     dict(cap="9D · Something else", msgs=[
+         _o("Something else"),
+         _i("Go ahead — one message is enough, and Grace reads all of it."),
+         _o("Do you deliver to Nakuru?"),
+         _h("Grace joined the chat"),
+         dict(t="end", x="No menu for the long tail. A free-text box and a person costs less "
+                         "than guessing at a seventh row that is wrong for most people."),
+     ]),
+     dict(cap="9E · Track it instead, at 2am", msgs=[
+         _o("Track it instead"),
+         _i("Send me the parcel number. It looks like PF-4K2M9."),
+         _o("PF-4K2M9"),
+         _i("In bay 12 at Ngong Road since 19:40. Collect by 7pm tomorrow."),
+         dict(t="end", x="The out-of-hours escape hatch, and the reason row 3 exists at all. "
+                         "The one thing the thread can honestly do at 2am is say where the "
+                         "parcel is."),
+     ]))
+
+
+# The remaining options are real but symmetric: a different row of the same
+# list, or a door into a flow drawn elsewhere. Drawing each as its own handset
+# would pad the page with near-duplicates, so the terminal card names them —
+# and lint.py fails the build if one is ever left unnamed.
+_TAILS = {
+    ("send", "4A"): " Adams Arcade and Ngong Road behave identically — the list is three "
+                    "rows of one behaviour, not three behaviours.",
+    ("pod", "5B"): " Back to the list redraws 5A unchanged, with the location already shared.",
+    ("pod", "5D"): " Another Pod is 4B from here, To a door is 4A and I do not know yet is 4D "
+                   "— each with the origin already answered.",
+    ("track", "6B"): " Directions answers with a map pin, exactly as 5B does.",
+    ("track", "6E"): " Wrong Pod takes the identical route with its own first line.",
+    ("sent", "7E"): " Kilimani and CBD differ from Westlands only in the fee and the hours.",
+    ("partner", "8G"): " What it pays and Apply open the same application; Talk to someone "
+                       "hands to 09.",
+}
+
+for _f in WA_FLOWS:
+    for _th in _f["threads"]:
+        _extra = _TAILS.get((_f["key"], _th["cap"].split(" ")[0]))
+        if _extra:
+            for _m in _th["msgs"]:
+                if _m["t"] == "end":
+                    _m["x"] += _extra

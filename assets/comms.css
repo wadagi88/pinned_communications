@@ -577,3 +577,60 @@ body.mdl-open{overflow:hidden}
 .wa-split{display:grid;gap:24px;grid-template-columns:minmax(0,340px) minmax(0,1fr);
   align-items:start}
 @media (max-width:760px){.wa-split{grid-template-columns:minmax(0,1fr)}}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ROUND THIRTEEN · the handset
+   Every path is drawn inside a device, so what is a WhatsApp screen and what
+   is our annotation can never be confused. The terminal card sits under the
+   phone for that reason, not inside the chat.
+   ══════════════════════════════════════════════════════════════════════════ */
+.wa-set{gap:24px 22px}
+.ph{flex:1 1 318px;max-width:372px;min-width:0}
+.ph-cap{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-2)}
+.ph-dev{background:#1B1B1D;border-radius:34px;padding:9px;
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 10px 26px rgba(0,0,0,.22)}
+.ph-scr{border-radius:26px;overflow:hidden;background:#ECE5DD;display:flex;
+  flex-direction:column}
+:root[data-theme="dark"] .ph-scr{background:#0D1418}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ph-scr{background:#0D1418}}
+.ph-bar{position:relative;display:flex;align-items:center;justify-content:space-between;
+  padding:7px 17px 5px;background:#008069;color:#fff;font-family:var(--mono);font-size:10px;
+  letter-spacing:.02em}
+.ph-bar::after{content:"";position:absolute;left:50%;top:4px;transform:translateX(-50%);
+  width:64px;height:15px;border-radius:9px;background:#1B1B1D}
+.ph-sig{display:flex;align-items:flex-end;gap:2px}
+.ph-sig i{display:block;width:3px;background:currentColor;border-radius:1px}
+.ph-sig i:nth-child(1){height:4px}
+.ph-sig i:nth-child(2){height:6px}
+.ph-sig i:nth-child(3){height:8px}
+.ph-sig b{display:block;width:15px;height:8px;margin-left:4px;border:1px solid currentColor;
+  border-radius:2px;background:linear-gradient(90deg,currentColor 70%,transparent 70%);
+  background-clip:content-box;padding:1px}
+.wa-back{width:15px;height:15px;flex:0 0 auto;opacity:.95}
+.wa-who{flex:1 1 auto;min-width:0}
+.wa-icons{display:flex;gap:9px;flex:0 0 auto;opacity:.85}
+.wa-icons i{display:block;width:4px;height:4px;border-radius:50%;background:currentColor}
+.ph-input{display:flex;align-items:center;gap:9px;padding:8px 11px;background:#F0F2F5;
+  border-top:1px solid rgba(0,0,0,.07)}
+.ph-plus{font-size:16px;line-height:1;color:#54656F}
+.ph-field{flex:1 1 auto;background:#fff;border-radius:16px;padding:7px 12px;font-size:12.5px;
+  color:#9AA6AC}
+.ph-mic{width:26px;height:26px;border-radius:50%;background:#008069;flex:0 0 auto}
+:root[data-theme="dark"] .ph-input{background:#1C262B;border-top-color:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .ph-field{background:#2A3942;color:#7D8E96}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .ph-input{background:#1C262B;
+    border-top-color:rgba(255,255,255,.08)}
+  :root:not([data-theme="light"]) .ph-field{background:#2A3942;color:#7D8E96}}
+.ph-end{margin-top:11px;padding:10px 12px;background:var(--surface);
+  border:1px solid var(--line);border-top:2px solid var(--magenta);border-radius:0 0 7px 7px}
+.ph-end p{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--text-2)}
+.ph-note{margin:11px 0 0;font-size:11.5px;line-height:1.45;font-style:italic;
+  color:var(--text-3)}
+.ph-end+.ph-note,.ph-note+.ph-end{margin-top:8px}
+.ph-plain{max-width:352px;flex:0 0 auto}
+@media (max-width:420px){
+  .ph-dev{border-radius:26px;padding:7px}
+  .ph-scr{border-radius:20px}
+}

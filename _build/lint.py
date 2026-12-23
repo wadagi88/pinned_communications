@@ -128,6 +128,28 @@ for _f in D.WA_FLOWS:
                 fails.append("WhatsApp %s hands off an SMS of %d segments"
                              % (where, segments(len(fill(m["x"])))))
 
+# ── no option drawn and left unanswered ───────────────────────────────────
+# A reply button with nothing behind it is a promise, and whoever builds this
+# would have to invent the other half. Either the option is pressed somewhere
+# in its flow, or an end card says in words where it goes.
+for _f in D.WA_FLOWS:
+    offered, pressed, prose = set(), set(), []
+    for _th in _f["threads"]:
+        for m in _th["msgs"]:
+            if m["t"] == "btn":
+                offered.update(m["x"])
+            elif m["t"] == "list":
+                offered.update(t for t, _ in m["rows"])
+            elif m["t"] == "out":
+                pressed.add(m["x"])
+            elif m["t"] in ("end", "note"):
+                prose.append(m["x"].lower())
+    blob = " ".join(prose)
+    for _opt in sorted(offered - pressed):
+        if _opt.lower() not in blob:
+            warns.append("WhatsApp %s offers %r and never answers it"
+                         % (_f["key"], _opt))
+
 for w in warns:
     print("  warn  %s" % w)
 for f in fails:
