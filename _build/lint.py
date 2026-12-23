@@ -90,10 +90,49 @@ for t in D.TOUCHPOINTS:
             if len(fill(p[1])) > 110:
                 warns.append("%s push body is %d chars" % (t["id"], len(fill(p[1]))))
 
+# ── WhatsApp interactive limits, and no path that stops in mid-air ─────────
+# Meta rejects an over-length row or button at send time, not at build time,
+# so the copy has to be measured here or it is measured by a customer.
+def wa_lim(where, text, cap, what):
+    if len(text) > cap:
+        fails.append("WhatsApp %s %s is %d chars (max %d): %r"
+                     % (where, what, len(text), cap, text))
+
+wa_lim("menu", D.WA_MENU["button"], 20, "button")
+for _t, _d in D.WA_MENU["rows"]:
+    wa_lim("menu", _t, 24, "row title")
+    wa_lim("menu", _d, 72, "row description")
+
+for _f in D.WA_FLOWS:
+    for _th in _f["threads"]:
+        where = "%s/%s" % (_f["key"], _th["cap"].split(" ")[0])
+        if not any(m["t"] == "end" for m in _th["msgs"]):
+            fails.append("WhatsApp %s has no terminal state" % where)
+        for m in _th["msgs"]:
+            if m["t"] == "btn":
+                if len(m["x"]) > 3:
+                    fails.append("WhatsApp %s offers %d reply buttons (max 3)"
+                                 % (where, len(m["x"])))
+                for _b in m["x"]:
+                    wa_lim(where, _b, 20, "reply button")
+            elif m["t"] == "list":
+                if len(m["rows"]) > 10:
+                    fails.append("WhatsApp %s list has %d rows (max 10)"
+                                 % (where, len(m["rows"])))
+                for _t2, _d2 in m["rows"]:
+                    wa_lim(where, _t2, 24, "row title")
+                    wa_lim(where, _d2, 72, "row description")
+            elif m["t"] == "in":
+                wa_lim(where, m["x"], 1024, "body")
+            elif m["t"] == "sms" and segments(len(fill(m["x"]))) > 2:
+                fails.append("WhatsApp %s hands off an SMS of %d segments"
+                             % (where, segments(len(fill(m["x"])))))
+
 for w in warns:
     print("  warn  %s" % w)
 for f in fails:
     print("  FAIL  %s" % f)
-print("lint: %d pages, %d touchpoints, %d warnings, %d failures"
-      % (len(pages), len(D.TOUCHPOINTS), len(warns), len(fails)))
+print("lint: %d pages, %d touchpoints, %d WhatsApp paths, %d warnings, %d failures"
+      % (len(pages), len(D.TOUCHPOINTS),
+         sum(len(f["threads"]) for f in D.WA_FLOWS), len(warns), len(fails)))
 sys.exit(1 if fails else 0)

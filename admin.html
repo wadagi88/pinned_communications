@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/comms.css?v=27">
+<link rel="stylesheet" href="assets/comms.css?v=28">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C8005A'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M6 8h20l-3 5H9z'/%3E%3Cpath d='M8 15h16l-2.5 4.5h-11z'/%3E%3Cpath d='M10 21h12l-2 3.5h-8z'/%3E%3C/g%3E%3C/svg%3E">
 <script>
   // Theme choice is a per-device convenience; failure must never blank the page.
@@ -21,22 +21,26 @@
 <div class="shell">
 <aside class="side"><div class="side-in">
   <a class="side-home" href="index.html"><span class="logomark sm"><span></span><span></span><span></span><span></span></span>Pinned Comms</a>
-  <nav class="side-nav"><p class="side-grp">Foundations</p>
+  <nav class="side-nav" aria-label="Sections"><div class="side-g"><button class="side-grp" type="button" data-grp aria-expanded="true" aria-controls="g-foundations"><span>Foundations</span><svg class="side-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="side-items" id="g-foundations">
   <a href="index.html">The map</a>
   <a href="principles.html">Voice</a>
   <a href="channels.html">Channels &amp; rules</a>
+  <a href="whatsapp.html">WhatsApp</a>
   <a href="email.html">Email</a>
-  <p class="side-grp">Lanes</p>
+  </div></div>
+  <div class="side-g"><button class="side-grp" type="button" data-grp aria-expanded="true" aria-controls="g-lanes"><span>Lanes</span><svg class="side-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="side-items" id="g-lanes">
   <a href="senders.html">Senders</a>
   <a href="receivers.html">Receivers</a>
   <a href="runners.html">Runners</a>
   <a href="hosts.html">Hosts</a>
-  <a href="admin.html" class="on">Admin</a>
+  <a href="admin.html" class="on" aria-current="page">Admin</a>
   <span class="side-subs"><a href="#journey">The SMS journey</a><a href="#what-they-are-here-for">What they are here for</a><a href="#touchpoints">Touchpoints</a></span>
   <a href="prospects.html">Prospects</a>
-  <p class="side-grp">Reference</p>
+  </div></div>
+  <div class="side-g"><button class="side-grp" type="button" data-grp aria-expanded="true" aria-controls="g-reference"><span>Reference</span><svg class="side-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="side-items" id="g-reference">
   <a href="library.html">Copy library</a>
-  <a href="gaps.html">Build order</a></nav>
+  <a href="gaps.html">Build order</a>
+  </div></div></nav>
   <button class="themer" type="button" data-themer>Theme</button>
 </div></aside>
 <main class="main">
@@ -192,8 +196,8 @@ If that wasn't you, open the app and tap Go online.</div></div></div>
 </main></div>
 <footer>
   <div class="wrap">
-    <p><b>Pinned Communications</b> · drafted from the Communication Map and the live templates in pinned-core · 11 November 2026 · one mailbox, previews that render</p>
-    <p>Internal working document. Build 27.</p>
+    <p><b>Pinned Communications</b> · drafted from the Communication Map and the live templates in pinned-core · 23 December 2026 · the WhatsApp thread, end to end</p>
+    <p>Internal working document. Build 28.</p>
   </div>
 </footer>
 <script>
@@ -266,6 +270,48 @@ If that wasn't you, open the app and tap Go online.</div></div></div>
     });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && box && box.classList.contains("on")) { close(); }
+    });
+  })();
+  // ── the left rail: groups collapse, and remember ──
+  (function () {
+    var KEY = "pinned-comms-nav", shut = {};
+    try { shut = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (err) { shut = {}; }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(shut)); } catch (err) {} }
+    document.querySelectorAll(".side-g").forEach(function (g) {
+      var btn = g.querySelector("[data-grp]"), box = g.querySelector(".side-items");
+      if (!btn || !box) { return; }
+      var id = box.id, here = !!box.querySelector("a.on");
+      // The group holding this page always opens, whatever was stored.
+      var closed = !here && shut[id] === 1;
+      function paint() {
+        g.classList.toggle("shut", closed);
+        btn.setAttribute("aria-expanded", closed ? "false" : "true");
+      }
+      paint();
+      btn.addEventListener("click", function () {
+        closed = !closed;
+        shut[id] = closed ? 1 : 0;
+        save();
+        paint();
+      });
+    });
+    // Which section of this page am I in? Light the matching sub-link.
+    var subs = document.querySelectorAll(".side-subs a");
+    if (!subs.length || !window.IntersectionObserver) { return; }
+    var byId = {};
+    subs.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { seen[en.target.id] = en.isIntersecting; });
+      var first = null;
+      Object.keys(byId).forEach(function (id) { if (!first && seen[id]) { first = id; } });
+      subs.forEach(function (a) {
+        a.classList.toggle("here", a.getAttribute("href") === "#" + first);
+      });
+    }, { rootMargin: "-72px 0px -62% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { io.observe(el); }
     });
   })();
   document.querySelectorAll("[data-themer]").forEach(function (b) {

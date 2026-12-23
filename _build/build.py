@@ -299,6 +299,48 @@ FOOT = """
       if (ev.key === "Escape" && box && box.classList.contains("on")) { close(); }
     });
   })();
+  // ── the left rail: groups collapse, and remember ──
+  (function () {
+    var KEY = "pinned-comms-nav", shut = {};
+    try { shut = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (err) { shut = {}; }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(shut)); } catch (err) {} }
+    document.querySelectorAll(".side-g").forEach(function (g) {
+      var btn = g.querySelector("[data-grp]"), box = g.querySelector(".side-items");
+      if (!btn || !box) { return; }
+      var id = box.id, here = !!box.querySelector("a.on");
+      // The group holding this page always opens, whatever was stored.
+      var closed = !here && shut[id] === 1;
+      function paint() {
+        g.classList.toggle("shut", closed);
+        btn.setAttribute("aria-expanded", closed ? "false" : "true");
+      }
+      paint();
+      btn.addEventListener("click", function () {
+        closed = !closed;
+        shut[id] = closed ? 1 : 0;
+        save();
+        paint();
+      });
+    });
+    // Which section of this page am I in? Light the matching sub-link.
+    var subs = document.querySelectorAll(".side-subs a");
+    if (!subs.length || !window.IntersectionObserver) { return; }
+    var byId = {};
+    subs.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { seen[en.target.id] = en.isIntersecting; });
+      var first = null;
+      Object.keys(byId).forEach(function (id) { if (!first && seen[id]) { first = id; } });
+      subs.forEach(function (a) {
+        a.classList.toggle("here", a.getAttribute("href") === "#" + first);
+      });
+    }, { rootMargin: "-72px 0px -62%% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { io.observe(el); }
+    });
+  })();
   document.querySelectorAll("[data-themer]").forEach(function (b) {
     b.addEventListener("click", function () {
       var root = document.documentElement;
@@ -318,21 +360,33 @@ SECS = []
 
 def sidenav(current):
     """The tabs, vertically, with this page's own sections nested under it —
-    so 'where is the SMS summary' is answered by looking, not by scrolling."""
+    so 'where is the SMS summary' is answered by looking, not by scrolling.
+    Round twelve: each group is a disclosure button. The rail carries fifteen
+    destinations now, which is more than a flat list can hold at a glance."""
     out = []
     for group, items in D.NAV_GROUPS:
-        out.append('<p class="side-grp">%s</p>' % e(group))
+        gid = slug(group)
+        out.append(
+            '<div class="side-g">'
+            '<button class="side-grp" type="button" data-grp aria-expanded="true" '
+            'aria-controls="g-%s"><span>%s</span>'
+            '<svg class="side-caret" viewBox="0 0 12 12" aria-hidden="true">'
+            '<path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.7" '
+            'stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+            '<div class="side-items" id="g-%s">' % (gid, e(group), gid))
         for href, label in items:
             on = href == current
-            out.append('<a href="%s"%s>%s</a>' % (href, ' class="on"' if on else "", e(label)))
+            out.append('<a href="%s"%s>%s</a>' % (
+                href, ' class="on" aria-current="page"' if on else "", e(label)))
             if on and SECS:
                 out.append('<span class="side-subs">%s</span>' % "".join(
                     '<a href="#%s">%s</a>' % (e(a), e(t)) for a, t in SECS))
+        out.append('</div></div>')
     return """
 <div class="shell">
 <aside class="side"><div class="side-in">
   <a class="side-home" href="index.html"><span class="logomark sm"><span></span><span></span><span></span><span></span></span>Pinned Comms</a>
-  <nav class="side-nav">%s</nav>
+  <nav class="side-nav" aria-label="Sections">%s</nav>
   <button class="themer" type="button" data-themer>Theme</button>
 </div></aside>
 <main class="main">""" % "\n  ".join(out)
@@ -1255,11 +1309,161 @@ def build_email_kit():
     return written, os.path.getsize(zpath)
 
 
+
+# ── WhatsApp: the billboard's other end ───────────────────────────────────
+
+WA_KIND = {"btn": "Reply buttons", "list": "List message", "loc": "Location request",
+           "cta": "CTA URL button", "pin": "Location message",
+           "sms": "Leaves WhatsApp", "human": "Agent takes over"}
+
+
+def br(x):
+    return e(x).replace("\n", "<br>")
+
+
+def wa_bubbles(msgs):
+    out = []
+    for m in msgs:
+        t = m["t"]
+        if t in ("in", "out"):
+            out.append('<div class="wa-b %s">%s</div>' % (t, br(m["x"])))
+        elif t == "btn":
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["btn"])
+            out.append('<div class="wa-btns">%s</div>' % "".join(
+                '<span class="wa-btn">%s<em>%d</em></span>' % (e(b), len(b)) for b in m["x"]))
+        elif t == "list":
+            rows = "".join(
+                '<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
+                for a, d in m["rows"])
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["list"])
+            out.append('<div class="wa-sheet"><p class="wa-sheet-t">%s</p>%s</div>'
+                       % (e(m["title"]), rows))
+        elif t == "loc":
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["loc"])
+            out.append('<div class="wa-btns"><span class="wa-btn wa-loc">%s</span></div>'
+                       % e(m["x"]))
+        elif t == "shared":
+            out.append('<div class="wa-b out wa-map"><span class="wa-strip"></span>%s</div>'
+                       % e(m["x"]))
+        elif t == "pin":
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["pin"])
+            out.append('<div class="wa-b in wa-map"><span class="wa-strip"></span>%s</div>'
+                       % e(m["x"]))
+        elif t == "cta":
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["cta"])
+            out.append('<div class="wa-btns"><span class="wa-btn wa-cta">%s'
+                       '<i>%s</i></span></div>' % (e(m["x"]), e(m["url"])))
+        elif t == "sms":
+            out.append('<div class="wa-sms"><span class="lbl">%s &middot; SMS from PINNED</span>'
+                       '<p>%s</p></div>' % (WA_KIND["sms"], br(m["x"])))
+        elif t == "human":
+            out.append('<p class="wa-join">%s</p>' % e(m["x"]))
+        elif t == "note":
+            out.append('<p class="wa-inline-note">%s</p>' % e(m["x"]))
+        elif t == "end":
+            out.append('<div class="wa-end"><span class="lbl">Ends here</span>'
+                       '<p>%s</p></div>' % e(m["x"]))
+    return "".join(out)
+
+
+def wa_thread(th):
+    return """
+<div class="wa">
+  <p class="wa-cap">%s</p>
+  <div class="wa-hd"><span class="wa-av">P</span><span><b>Pinned Flow</b><i>Business account</i></span></div>
+  <div class="wa-body">%s</div>
+</div>""" % (e(th["cap"]), wa_bubbles(th["msgs"]))
+
+
+def build_whatsapp():
+    body = phead("Foundations", "Build %d \u00b7 %s" % (D.BUILD, D.UPDATED),
+                 "WhatsApp", D.WA_LEDE)
+
+    body += section("01", "Why the thread exists", None,
+                    '<div class="grid g2">%s</div>' % "".join(
+                        '<div class="card"><span class="lbl">%s</span>'
+                        '<p class="tight">%s</p></div>' % (e(t), x)
+                        for t, x in D.WA_WHY))
+
+    cards = []
+    for o in D.WA_OPENERS:
+        cards.append(
+            '<div class="card%s"><span class="lbl">%s</span>'
+            '<div class="wa wa-solo"><div class="wa-body">'
+            '<div class="wa-b in"><b>%s</b><br>%s</div></div></div>'
+            '<p class="tight">%s</p></div>'
+            % (" accent-mag" if o["pick"] else "", e(o["label"]),
+               e(o["head"]), br(o["body"]), o["why"]))
+    body += section("02", "The first message",
+                    "Four candidates for the one message that has to work on somebody who has "
+                    "just read a billboard and knows nothing else. Two of them are the "
+                    "founder\u2019s drafts, assessed rather than quietly replaced.",
+                    '<div class="grid g2">%s</div>' % "".join(cards))
+
+    rows = "".join('<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
+                   for a, d in D.WA_MENU["rows"])
+    body += section("03", "The menu", None, """
+<div class="wa-split">
+  <div class="wa wa-solo">
+    <div class="wa-body">
+      <p class="wa-k">List message</p>
+      <div class="wa-btns"><span class="wa-btn">%s<em>%d</em></span></div>
+      <div class="wa-sheet"><p class="wa-sheet-t">%s</p>%s</div>
+    </div>
+  </div>
+  <div>
+    <p>%s</p>
+    <div class="kv">
+      <div><b>Button</b><span>20 characters. &ldquo;%s&rdquo; is %d.</span></div>
+      <div><b>Row title</b><span>24 characters. Longest here is %d.</span></div>
+      <div><b>Row description</b><span>72 characters. Longest here is %d.</span></div>
+      <div><b>Rows</b><span>Ten allowed, six used. The ceiling is a design limit, not a technical one.</span></div>
+    </div>
+  </div>
+</div>""" % (e(D.WA_MENU["button"]), len(D.WA_MENU["button"]), e(D.WA_MENU["title"]), rows,
+             D.WA_MENU["note"], e(D.WA_MENU["button"]), len(D.WA_MENU["button"]),
+             max(len(a) for a, _ in D.WA_MENU["rows"]),
+             max(len(d) for _, d in D.WA_MENU["rows"])))
+
+    for f in D.WA_FLOWS:
+        body += section(f["n"], f["row"], f["lede"],
+                        '<div class="wa-set">%s</div>'
+                        % "".join(wa_thread(t) for t in f["threads"]))
+
+    body += section("10", "What this thread never does",
+                    "Every one of these is a line somebody will be tempted to cross because it "
+                    "would be helpful. Each of them is the reason a fake Pinned thread fails.",
+                    '<div class="grid g2">%s</div>' % "".join(
+                        '<div class="card accent-org"><span class="lbl">%s</span>'
+                        '<p class="tight">%s</p></div>' % (e(t), x)
+                        for t, x in D.WA_RULES))
+
+    types = "".join(
+        "<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(a), e(b), c)
+        for a, b, c in D.WA_TYPES)
+    body += section("11", "Before any of it works",
+                    "The message types are Meta\u2019s and cost nothing to design against. The "
+                    "four lines under the table are the ones that cost money or time, and all "
+                    "four are decisions rather than tasks.", """
+<div class="scroller"><table>
+  <thead><tr><th>In the thread</th><th>Message type</th><th>The limit that bites</th></tr></thead>
+  <tbody>%s</tbody>
+</table></div>
+<div class="grid g2" style="margin-top:20px">%s</div>""" % (types, "".join(
+        '<div class="card"><span class="lbl">%s</span><p class="tight">%s</p></div>'
+        % (e(t), x) for t, x in D.WA_BUILD)))
+
+    return page("whatsapp.html", "WhatsApp \u00b7 Pinned Communications",
+                "The WhatsApp thread behind the billboard number: the first message, the menu, "
+                "and all six paths run to a terminal state.", body, "whatsapp.html")
+
+
 def main():
     previews = build_email_previews()
     kit, kit_bytes = build_email_kit()
     globals()["KIT_BYTES"] = kit_bytes
-    built = [build_index(), build_principles(), build_channels(), build_email()]
+    built = [build_index(), build_principles(), build_channels(), build_whatsapp(),
+             build_email()]
     for lane in LANES_ORDERED:
         built.append(build_lane(lane))
     built.append(build_library())

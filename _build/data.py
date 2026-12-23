@@ -3770,3 +3770,484 @@ EMAIL_PREVIEW_NOTES = {
 
 EMAIL_KIT_ROWS = [dict(r, note=EMAIL_PREVIEW_NOTES.get(r["preview"], r["note"]))
                   for r in EMAIL_KIT_ROWS]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND TWELVE · 23 December — WhatsApp, and the left rail
+#
+# The billboards on Langata Road ask a driver to read pinnedflow.net/sendparcel
+# at speed and type it later. Neither half of that happens. The board keeps the
+# hook and swaps the address for a WhatsApp number; this page is what has to be
+# waiting on the other side of it.
+#
+# Every screen here is a message type the WhatsApp Business PLATFORM already
+# ships — list message, reply buttons, location request, CTA URL. The free
+# WhatsApp Business app does none of them, which is the first decision, not a
+# detail. Flows run to a terminal state, because a thread that stops halfway is
+# worse than no thread.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 28
+UPDATED = "23 December 2026 · the WhatsApp thread, end to end"
+
+NAV.insert(4, ("whatsapp.html", "WhatsApp"))
+NAV_GROUPS[0] = ("Foundations", [("index.html", "The map"), ("principles.html", "Voice"),
+                                 ("channels.html", "Channels & rules"),
+                                 ("whatsapp.html", "WhatsApp"), ("email.html", "Email")])
+
+WA_LEDE = (
+    "A billboard cannot ask anyone to read a URL. It can ask for a number, because typing a "
+    "number into WhatsApp is already what people do all day. This page is everything waiting on "
+    "the other side of that number — the first message, the menu, and all six paths run to "
+    "the point where they stop. The message types are Meta's own; the rules are ours.")
+
+WA_WHY = [
+    ("The board asks for the wrong thing",
+     "Nine elements compete on the Langata Road board. A driver resolves two, and the two that "
+     "win are the hook and the photographs. <code>pinnedflow.net/sendparcel</code> is set "
+     "smaller than everything it is asking for — twenty-five characters to read at speed, "
+     "hold past the junction and type without one mistake."),
+    ("Two app badges ask for an install first",
+     "Somebody who wants to send a parcel is being told to acquire software before they can. "
+     "Two chores stacked, and the second is invisible from the road. The badges come off the "
+     "board; the app is offered inside the thread, to somebody who has already started."),
+    ("WhatsApp is where the habit already is",
+     "The green mark is recognised before it is read, and it names an application already open "
+     "on the phone of the person looking at it. It promises a reply rather than a form — "
+     "which is the difference between an address and an invitation."),
+    ("The number does more work than the words",
+     "Ten digits off a board at 80 km/h is only marginally easier than a URL unless the digits "
+     "carry a pattern you can hold past the junction: three even chunks, repeated or ascending. "
+     "<code>0790 100 200</code> throughout this page is that shape, not a real line."),
+]
+
+WA_OPENERS = [
+    dict(pick=True, label="Chosen",
+         head="Karibu. “Iko wapi?” ends here.",
+         body="Send a parcel across Nairobi, or see exactly where yours is — no app, no "
+              "forms, no queue.\n\nTap what you need and I’ll do the rest.",
+         why="<b>It answers the board rather than repeating it.</b> The billboard asks "
+             "<i>Uko wapi?</i> — where are <i>you</i>. The parcel question is <i>Iko "
+             "wapi?</i> — where is <i>it</i>. One vowel apart, and the thread gets the "
+             "resonance without spending the hook a second time. Three negatives in a row carry "
+             "the relief, and the last line hands over without asking anyone to read."),
+    dict(pick=False, label="Drafted",
+         head="This is the end of UKO WAPI?",
+         body="You have 100% visibility of your package.",
+         why="<b>The idea is right; the execution spends the line twice.</b> UKO WAPI? is "
+             "rationed to the board and the sign-up SMS — repeat it in the thread and it "
+             "stops being a hook and becomes a slogan. And <i>your package</i> is wrong for the "
+             "person who arrives from a billboard: they have no parcel yet. That is the whole "
+             "reason they are typing."),
+    dict(pick=False, label="Drafted",
+         head="Everything about your outgoing or incoming parcel is right here!",
+         body="Pinned has more options than you can imagine.",
+         why="<b>Both halves are working against the moment.</b> At first contact, options are "
+             "a cost, not a boast — <i>more than you can imagine</i> reads as <i>this will "
+             "take a while</i>. The exclamation mark is doing the job the sentence should be "
+             "doing. Keep the ambition for the menu, where it costs one tap instead of a "
+             "paragraph."),
+    dict(pick=False, label="Held in reserve",
+         head="Karibu. One tap and it is moving.",
+         body="Whatever you are sending — or waiting for — starts here. No app, no "
+              "forms.",
+         why="<b>Shorter, and the safer choice if the board changes.</b> It makes no reference "
+             "to the hook, so it survives a campaign that drops <i>Uko wapi?</i> entirely. The "
+             "cost is that it is forgettable, which the chosen line is not."),
+]
+
+WA_MENU = dict(
+    title="What do you need?", button="What do you need?",
+    rows=[
+        ("Send a parcel", "Price, pickup and tracking in two minutes"),
+        ("Find a Pod near me", "The nearest collection point, and its hours"),
+        ("Track a parcel", "Status by parcel number"),
+        ("I was sent a parcel", "Where to collect it, and by when"),
+        ("Partner with Pinned", "Shops, SACCOs, couriers and Pod hosts"),
+        ("Talk to a person", "Mon–Sat, 8am–8pm"),
+    ],
+    note="Six rows of a possible ten, and the ceiling is deliberate. <b>Download the app is not "
+         "a row</b> — nobody’s goal is to install something. It is offered inside "
+         "<i>Send a parcel</i>, once intent exists. Rows 1 and 5 carry revenue; rows 3, 4 and 6 "
+         "are the reason the thread is trusted enough to be used for 1 and 5.")
+
+
+def _i(x): return dict(t="in", x=x)
+def _o(x): return dict(t="out", x=x)
+def _b(*x): return dict(t="btn", x=list(x))
+def _l(title, rows): return dict(t="list", title=title, rows=rows)
+def _loc(x="Send location"): return dict(t="loc", x=x)
+def _sh(x="Location shared"): return dict(t="shared", x=x)
+def _pin(x): return dict(t="pin", x=x)
+def _c(label, url): return dict(t="cta", x=label, url=url)
+def _s(x): return dict(t="sms", x=x)
+def _h(x): return dict(t="human", x=x)
+def _n(x): return dict(t="note", x=x)
+
+
+WA_FLOWS = [
+    dict(key="send", n="04", row="Send a parcel",
+         lede="The revenue path. Three ways in, one place out — and the only thing the "
+              "thread asks for that a form would not is a phone number, because the receiver "
+              "picks their own spot.",
+         threads=[
+             dict(cap="4A · Drop at a Pod", msgs=[
+                 _o("Send a parcel"),
+                 _i("Two things and we are done: where it starts, and where it goes.\n\nHow "
+                    "should it leave you?"),
+                 _b("Drop at a Pod", "A rider collects", "Price first"),
+                 _o("Drop at a Pod"),
+                 _i("Share your location and I will name the Pods nearest you. One tap — "
+                    "no address to type."),
+                 _loc(), _sh(),
+                 _l("Pick your drop point", [
+                     ("Langata Road", "1.2 km · open 24h · 31 bays"),
+                     ("Adams Arcade", "2.4 km · 7am–9pm · 18 bays"),
+                     ("Ngong Road", "3.1 km · open 24h · 24 bays")]),
+                 _o("Langata Road"),
+                 _i("Langata Road it is. Now — where is it going?"),
+                 _b("Another Pod", "To a door", "I do not know yet"),
+                 _o("To a door"),
+                 _i("Send me the receiver’s number. They pick the exact spot themselves, "
+                    "so you do not need their address."),
+                 _o("0722 000 111"),
+                 _i("Langata Road → wherever Amina chooses.\n\nKES 180. Free storage for "
+                    "24 countable hours — the clock pauses overnight and whenever the Pod "
+                    "is shut."),
+                 _c("Confirm and get the bay code", "pinnedflow.net/sendparcel"),
+                 _s("PINNED: Bay 12 at Langata Road. Code 4471. Drop within 3 hours."),
+                 dict(t="end", x="Done. The bay code went by SMS, not here — and nobody "
+                                 "from Pinned will ever ask you for it. I will message you when "
+                                 "it moves."),
+             ]),
+             dict(cap="4B · A rider collects", msgs=[
+                 _o("A rider collects"),
+                 _i("Where should the rider find you?"),
+                 _loc(), _sh(),
+                 _i("A rider is about twelve minutes from you. Where is it going?"),
+                 _b("Another Pod", "To a door", "I do not know yet"),
+                 _o("Another Pod"),
+                 _l("Which Pod?", [
+                     ("Westlands", "Sarit · open 24h"),
+                     ("Kilimani", "Yaya · 7am–9pm"),
+                     ("CBD", "Kenyatta Avenue · open 24h")]),
+                 _o("Westlands"),
+                 _i("Jamhuri → Westlands by rider. KES 390, paid when he lifts it."),
+                 _c("Confirm the pickup", "pinnedflow.net/sendparcel"),
+                 dict(t="end", x="Rider assigned. His name and plate come by SMS before he "
+                                 "arrives. If he is late, reply LATE here and a person picks "
+                                 "it up."),
+             ]),
+             dict(cap="4C · Price first", msgs=[
+                 _o("Price first"),
+                 _i("From where to where? Two areas is enough — Kilimani to Ruiru, for "
+                    "instance."),
+                 _o("Kilimani to Ruiru"),
+                 _i("Kilimani → Ruiru\n\nPod to Pod, from KES 230\nRider either end, from "
+                    "KES 390\n\nSize decides the rest, and you see it before you pay."),
+                 _b("Drop at a Pod", "A rider collects", "Another route"),
+                 _n("Two of the three buttons re-enter 4A and 4B at the location step. The "
+                    "third loops back here."),
+                 dict(t="end", x="No terminal state of its own, by design. A price with no way "
+                                 "to act on it is a dead end dressed as an answer."),
+             ]),
+         ]),
+
+    dict(key="pod", n="05", row="Find a Pod near me",
+         lede="The shortest path on the page, and the one that proves the channel. One tap "
+              "replaces an address, a search box and a map — none of which work well on a "
+              "phone at the side of a road.",
+         threads=[
+             dict(cap="5A · The three nearest", msgs=[
+                 _o("Find a Pod near me"),
+                 _i("Share your location. One tap — I do not need an address."),
+                 _loc(), _sh(),
+                 _i("Three nearest you:\n\n1 · Langata Road — 1.2 km, open 24h\n"
+                    "2 · Adams Arcade — 2.4 km, 7am–9pm\n"
+                    "3 · Ngong Road — 3.1 km, open 24h"),
+                 _pin("Pinned Pod · Langata Road"),
+                 _b("Send from here", "Pod details", "Show three more"),
+                 dict(t="end", x="Send from here re-enters 4A with the origin already set, so "
+                                 "nobody is asked the same question twice."),
+             ]),
+             dict(cap="5B · Pod details", msgs=[
+                 _o("Pod details"),
+                 _i("Langata Road\nOpen 24 hours · 31 bays · S, M and L\nM-Pesa and "
+                    "card\nInside the forecourt, left of the ATM"),
+                 _b("Directions", "Send from here", "Back to the list"),
+                 _o("Directions"),
+                 _pin("Pinned Pod · Langata Road"),
+                 dict(t="end", x="A pin, not a paragraph. Nothing else is needed — bring "
+                                 "the parcel to any free bay."),
+             ]),
+             dict(cap="5C · Show three more", msgs=[
+                 _o("Show three more"),
+                 _i("Next three:\n\n4 · Yaya — 4.0 km, 7am–9pm\n"
+                    "5 · Prestige — 4.6 km, open 24h\n"
+                    "6 · Junction — 5.2 km, 8am–10pm"),
+                 _b("Send from here", "Pod details", "Start again"),
+                 dict(t="end", x="Two pages and it stops. A third would be a list, and a list "
+                                 "is what the website is for."),
+             ]),
+         ]),
+
+    dict(key="track", n="06", row="Track a parcel",
+         lede="Status, and nothing that could be used against the person holding the parcel. "
+              "Four outcomes — moving, waiting, cannot collect, and no such parcel — "
+              "and each of them ends somewhere.",
+         threads=[
+             dict(cap="6A · Still moving", msgs=[
+                 _o("Track a parcel"),
+                 _i("Send me the parcel number. It looks like PF-4K2M9 — it is on your "
+                    "SMS from PINNED."),
+                 _o("PF-4K2M9"),
+                 _i("PF-4K2M9 left Langata Road at 14:02 and is with a runner. Due at "
+                    "Westlands by 16:30."),
+                 _b("Tell me on arrival", "Something is wrong"),
+                 _o("Tell me on arrival"),
+                 dict(t="end", x="Noted. One message when it is in the bay, and nothing in "
+                                 "between."),
+             ]),
+             dict(cap="6B · Waiting, handed on", msgs=[
+                 _o("PF-7T1C4"),
+                 _i("PF-7T1C4 is in bay 12 at Ngong Road. Collect by 7pm tomorrow, then it "
+                    "moves to paid storage.\n\nYour collection code came by SMS from PINNED. "
+                    "It is never sent here, and nobody from Pinned will ask you for it."),
+                 _b("Directions", "I cannot make it", "Hand it to someone"),
+                 _o("Hand it to someone"),
+                 _i("Send me their number. They get their own code, and yours stops working."),
+                 _o("0733 222 444"),
+                 _s("PINNED: Brian can collect PF-7T1C4 at Ngong Road, bay 12, until 7pm "
+                    "tomorrow. Code 8820."),
+                 dict(t="end", x="Both of you get an SMS. One live code at a time — which "
+                                 "is the whole reason to hand it over here rather than forward "
+                                 "the original message."),
+             ]),
+             dict(cap="6C · Cannot collect", msgs=[
+                 _o("I cannot make it"),
+                 _i("Three ways out. Which?"),
+                 _b("Hold it longer", "Move to another Pod", "Send it to me"),
+                 _o("Move to another Pod"),
+                 _l("Where to?", [
+                     ("Westlands", "Sarit · 24h · KES 120"),
+                     ("Kilimani", "Yaya · 7am–9pm · KES 120"),
+                     ("CBD", "Kenyatta Avenue · 24h · KES 150")]),
+                 _o("Westlands"),
+                 _i("Moving to Westlands tonight. KES 120, added to collection. New deadline "
+                    "7pm Thursday."),
+                 dict(t="end", x="Confirmed here, code re-issued by SMS. The old code dies the "
+                                 "moment the runner lifts the parcel, not when the new one is "
+                                 "sent."),
+             ]),
+             dict(cap="6D · No such parcel", msgs=[
+                 _o("PF-99999"),
+                 _i("No parcel with that number. The one on your SMS from PINNED starts PF- "
+                    "and has five characters after it.\n\nTry again, or I can put you through "
+                    "to a person."),
+                 _b("Try again", "Talk to a person"),
+                 dict(t="end", x="Never guesses, and never searches by the WhatsApp number to "
+                                 "be helpful. Wrong number in, nothing out."),
+             ]),
+         ]),
+
+    dict(key="sent", n="07", row="I was sent a parcel",
+         lede="The receiver who has never heard of Pinned, arriving from the board or from a "
+              "forwarded message. The only flow that has to prove who it is talking to before "
+              "it says anything at all.",
+         threads=[
+             dict(cap="7A · They have the number", msgs=[
+                 _o("I was sent a parcel"),
+                 _i("What do you have — the parcel number, or just a message saying "
+                    "something is coming?"),
+                 _b("I have the number", "Only an SMS", "Neither"),
+                 _o("I have the number"),
+                 _n("Joins 06 at the number prompt. One path, kept in one place."),
+                 dict(t="end", x="Merges into 06. Only an SMS does the same, after asking them "
+                                 "to forward it."),
+             ]),
+             dict(cap="7B · Neither — the gate", msgs=[
+                 _o("Neither"),
+                 _i("Then give me the number the sender has for you and I will look.\n\nI "
+                    "cannot show a parcel to a number I have not confirmed, so I will text a "
+                    "code to it first."),
+                 _o("0722 000 111"),
+                 _s("PINNED: 5512 confirms it is you. We never ask for this by phone."),
+                 _i("Read me the four digits."),
+                 _o("5512"),
+                 _i("Thank you. One parcel for that number — PF-7T1C4, bay 12 at Ngong "
+                    "Road, collect by 7pm tomorrow."),
+                 dict(t="end", x="A WhatsApp number proves nothing on its own. This is the step "
+                                 "that makes the thread safe to put on a billboard."),
+             ]),
+             dict(cap="7C · Changing where it goes", msgs=[
+                 _i("You can still change where it goes, right up until the runner lifts it."),
+                 _b("A different Pod", "Bring it to me", "Leave it"),
+                 _o("Bring it to me"),
+                 _i("I will send your own link by SMS to the number on the parcel. It does not "
+                    "go in here — that link is the key to the parcel, and this is not "
+                    "where keys go."),
+                 _s("PINNED: Choose where PF-7T1C4 goes — pinnedflow.app/p/… Do not "
+                    "forward this message."),
+                 dict(t="end", x="The receiver link never appears in WhatsApp. The URL is the "
+                                 "credential, and a forwarded thread would hand the parcel to "
+                                 "whoever read it."),
+             ]),
+         ]),
+
+    dict(key="partner", n="08", row="Partner with Pinned",
+         lede="Three audiences who want different things. Couriers want their shelf cleared, "
+              "shops want to stop chasing addresses, hosts want the footfall. One tap sorts "
+              "them before a word is wasted.",
+         threads=[
+             dict(cap="8A · Courier or SACCO", msgs=[
+                 _o("Partner with Pinned"),
+                 _i("You handle the long leg. We handle the last one. Which are you?"),
+                 _b("Courier or SACCO", "Shop or seller", "Host a Pod"),
+                 _o("Courier or SACCO"),
+                 _i("How many parcels sit on your shelf on an average night?"),
+                 _b("Under 20", "20 to 100", "Over 100"),
+                 _o("20 to 100"),
+                 _i("That is up to a hundred notifications a night we would send for you, each "
+                    "one naming you. You keep the customer and the brand — we make sure "
+                    "the parcel leaves the shelf."),
+                 _c("See how it works", "pinnedflow.net/handover"),
+                 _b("Have someone call me", "I will read first"),
+                 _o("Have someone call me"),
+                 _i("Name, and the best time?"),
+                 _o("Joseph, after 4pm"),
+                 dict(t="end", x="Logged against this number — Joseph, after 4pm. Mon to "
+                                 "Sat. Nothing else asked for, because a form here would undo "
+                                 "the point of the channel."),
+             ]),
+             dict(cap="8B · Shop or seller", msgs=[
+                 _o("Shop or seller"),
+                 _i("Do you deliver yourself today, or use a courier?"),
+                 _b("Myself", "A courier", "Buyer collects"),
+                 _o("Myself"),
+                 _i("Then this is the part that changes. Your buyer is told the moment it is "
+                    "ready and picks their own collection point, so you never chase an address "
+                    "again."),
+                 _c("Start sending", "pinnedflow.net/sendparcel"),
+                 dict(t="end", x="Shops self-serve. No call and no form — the first parcel "
+                                 "is the demonstration."),
+             ]),
+             dict(cap="8C · Host a Pod", msgs=[
+                 _o("Host a Pod"),
+                 _i("A Pod is about 2 sqm against a wall. Unmanned, and every receiver who "
+                    "collects there gets an SMS naming your place."),
+                 _b("What it pays", "What you provide", "Apply"),
+                 _o("What it pays"),
+                 _i("A share of every collection, settled monthly, and the footfall on top. We "
+                    "send you the collection count each month, so it is a number you can hold "
+                    "us to rather than a claim we made once."),
+                 _c("Apply to host", "pinnedflow.app/partners"),
+                 dict(t="end", x="The application lands in the admin queue as a "
+                                 "PartnershipEnquiry. One working day, Mon to Sat."),
+             ]),
+         ]),
+
+    dict(key="human", n="09", row="Talk to a person",
+         lede="The row that makes the other five believable. It is also the only one with a "
+              "clock on it — the five-minute rule does not bend because a menu was added "
+              "in front of it.",
+         threads=[
+             dict(cap="9A · In hours", msgs=[
+                 _o("Talk to a person"),
+                 _i("Somebody is picking this up now — usually under five minutes.\n\n"
+                    "While you wait, what is it about?"),
+                 _b("A parcel", "Money", "Something else"),
+                 _o("Money"),
+                 _h("Grace joined the chat"),
+                 _i("Grace here. I can see the thread — give me the parcel number and I "
+                    "will look at the charge."),
+                 dict(t="end", x="Anything about money goes to a person. The bot never quotes "
+                                 "a refund, never reverses a charge and never explains a "
+                                 "deduction."),
+             ]),
+             dict(cap="9B · Out of hours", msgs=[
+                 _o("Talk to a person"),
+                 _i("We are here Mon to Sat, 8am to 8pm. It is 21:40 now, so nobody is.\n\n"
+                    "Leave it here and the first person in reads it at 8am. If it is about a "
+                    "parcel that is moving, I can answer that right now."),
+                 _b("Track it instead", "Leave a message"),
+                 _o("Leave a message"),
+                 _i("Go ahead — one message is enough."),
+                 _o("PF-7T1C4 was charged twice"),
+                 dict(t="end", x="Logged. First reply from 8am, from a person, in this thread. "
+                                 "No auto-reply in between — one acknowledgement is "
+                                 "enough and two is noise."),
+             ]),
+         ]),
+]
+
+WA_RULES = [
+    ("No code ever travels in this thread",
+     "Collection codes, bay codes and sign-up codes are issued by SMS from PINNED and stay "
+     "there. The thread returns status and deadlines, and says so out loud — that sentence "
+     "is what makes the counterfeit version of this thread fail."),
+    ("The receiver link is never pasted here",
+     "<code>/p/:code</code> is the credential. It goes by SMS to the number on the parcel, "
+     "never into a thread that can be forwarded, screenshotted or read over a shoulder."),
+    ("Nothing is shown to an unconfirmed number",
+     "Parcel details by parcel number only. By phone number only after a code has gone to that "
+     "number by SMS and come back. A WhatsApp number is not proof of anything."),
+    ("Money goes to a person",
+     "Refunds, charges, deductions and disputes are never answered by the automation, in hours "
+     "or out of them. The menu routes them; it does not handle them."),
+    ("A human within five minutes, in hours",
+     "Mon–Sat, 8am–8pm. The menu does not replace that rule — it decides what "
+     "reaches the human. Outside those hours the thread says when, rather than going quiet."),
+    ("UKO WAPI? stays rationed",
+     "It belongs to the board and to the sign-up SMS. The thread answers it; it does not repeat "
+     "it. Spend it twice and it stops being a hook."),
+    ("The domain shows in full",
+     "No shortener on a CTA button, ever. In a thread the readable domain is the only trust "
+     "signal there is, and shortening it is how the fake version gets through."),
+]
+
+WA_TYPES = [
+    ("Greeting and menu", "Interactive list message",
+     "Button text 20 characters. Up to ten rows; each title 24, each description 72. The body "
+     "runs to 1,024, which is the trap — keep it to three lines."),
+    ("Branch choice", "Reply buttons",
+     "Three buttons, twenty characters each, and no more. A fourth option means going back to a "
+     "list, which costs a tap."),
+    ("Nearest Pods", "Location request, then a location message",
+     "One tap and no address typed — the single biggest reason this beats a web form on a "
+     "phone. Reply with a pin, never with coordinates."),
+    ("Hand-off to the web", "Call-to-action URL button",
+     "One URL on one button, the domain in full. This is where the thread stops and "
+     "pinnedflow.net takes over."),
+    ("Longer capture", "WhatsApp Flow",
+     "A multi-screen form inside WhatsApp. Worth building only once there is evidence the web "
+     "form is where people drop out. Not for version one."),
+    ("Anything after 24 hours", "Approved template",
+     "Written and submitted to Meta for approval before it can ever be sent, and priced per "
+     "message. Promotional templates need their own opt-in."),
+]
+
+WA_BUILD = [
+    ("The free WhatsApp Business app cannot do this",
+     "Lists, reply buttons and location requests belong to the WhatsApp Business <i>Platform</i> "
+     "— the Cloud API, direct or through a provider. The free app gives an away message and "
+     "canned replies, and nothing that branches. This is the first decision, not a detail."),
+    ("The 24-hour window is the whole design",
+     "Their message opens it and anything can be sent inside it. Once it shuts, only a template "
+     "Meta approved in advance gets through. So the menu’s real job is to move somebody to "
+     "the site or the app while it is still open."),
+    ("A verified display name, not a number",
+     "Business verification is what puts <i>Pinned Flow</i> at the top of the thread instead of "
+     "a raw +254. On a cold inbound off a billboard, that name is the only trust signal there "
+     "is."),
+    ("A first message consents to a reply, not to marketing",
+     "Anything promotional later needs its own opt-in, asked for in the thread and recorded "
+     "against the number."),
+    ("A different number per billboard site",
+     "Inbound counts per line are the only honest outdoor attribution there is. No UTM survives "
+     "a windscreen, and a single number tells you nothing about which board earned it."),
+    ("Count first messages, not conversations",
+     "The board’s job ends at the first word typed. Everything after that is the "
+     "thread’s job, and the two fail for completely different reasons."),
+]
+
+WA_NUMBER = "0790 100 200"

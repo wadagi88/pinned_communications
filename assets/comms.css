@@ -450,3 +450,130 @@ body.mdl-open{overflow:hidden}
   .mdl-body iframe{height:100%;min-height:60vh}
   .mdl-head{flex-wrap:wrap}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ROUND TWELVE · the left rail, and the WhatsApp thread
+   The rail carries fifteen destinations now. A flat column of plain text was
+   fine at nine; at fifteen it needs a ground of its own, a marker you can
+   aim at, and groups that fold away.
+   ══════════════════════════════════════════════════════════════════════════ */
+.shell{grid-template-columns:254px minmax(0,1fr)}
+.side{background:var(--surface-2);border-right:1px solid var(--line-strong)}
+.side-in{padding:20px 12px 26px;gap:0}
+.side-home{padding:0 10px 15px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.side-g+.side-g{border-top:1px solid var(--line)}
+.side-grp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  box-sizing:border-box;background:none;border:0;cursor:pointer;text-align:left;
+  font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--text-2);margin:13px 0 5px;padding:5px 10px;border-radius:4px}
+.side-grp:hover{color:var(--magenta);background:var(--surface)}
+.side-grp:focus-visible{outline:2px solid var(--magenta);outline-offset:1px}
+.side-caret{width:12px;height:12px;flex:0 0 auto;transition:transform .16s ease;opacity:.8}
+.side-g.shut .side-caret{transform:rotate(-90deg)}
+.side-g.shut .side-items{display:none}
+.side-items{display:block}
+.side-nav a{position:relative;font-size:13.5px;line-height:1.35;font-weight:500;
+  padding:7px 10px 7px 14px;border-radius:4px;color:var(--text-2)}
+.side-nav a::before{content:"";position:absolute;left:4px;top:7px;bottom:7px;width:2px;
+  border-radius:2px;background:transparent}
+.side-nav a:hover{background:var(--surface);color:var(--magenta)}
+.side-nav a:hover::before{background:var(--magenta)}
+.side-nav a.on{background:var(--magenta);color:#fff;font-weight:700;box-shadow:var(--shadow)}
+.side-nav a.on::before{background:rgba(255,255,255,.7)}
+.side-subs{margin:4px 0 9px 14px;padding-left:10px}
+.side-subs a{font-family:var(--mono);font-size:11px;font-weight:400;padding:4px 8px;
+  color:var(--text-3)}
+.side-subs a::before{display:none}
+.side-subs a:hover{color:var(--magenta);background:var(--surface)}
+.side-subs a.here{color:var(--magenta);background:var(--magenta-soft);font-weight:500}
+:root[data-theme="dark"] .side-subs a.here{color:#FFC3DB}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .side-subs a.here{color:#FFC3DB}}
+@media (max-width:980px){
+  .side-g,.side-items,.side-g.shut .side-items{display:contents}
+  .side-grp{display:none}
+  .side-home{border-bottom:0;margin-bottom:0}
+  .side-nav a::before{display:none}
+  .side-nav a{padding:6px 11px}
+}
+
+/* ── the thread itself ── */
+.wa-set{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.wa{flex:1 1 318px;max-width:382px;min-width:0;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;background:#ECE5DD;box-shadow:var(--shadow)}
+:root[data-theme="dark"] .wa{background:#0D1418}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wa{background:#0D1418}}
+.wa-cap{margin:0;padding:9px 12px;background:var(--surface);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-2)}
+.wa-hd{display:flex;align-items:center;gap:9px;padding:9px 12px;background:#008069;color:#fff}
+.wa-av{width:28px;height:28px;border-radius:50%;background:var(--magenta);display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 auto}
+.wa-hd b{display:block;font-size:13.5px;font-weight:600}
+.wa-hd i{display:block;font-style:normal;font-size:10px;opacity:.85}
+.wa-body{padding:12px 11px;display:flex;flex-direction:column;gap:7px}
+.wa-b{align-self:flex-start;max-width:88%;padding:8px 11px;background:#fff;color:#1F2C34;
+  border-radius:4px 10px 10px 10px;font-size:13.5px;line-height:1.45;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.wa-b.out{align-self:flex-end;background:#D9FDD3;border-radius:10px 4px 10px 10px}
+:root[data-theme="dark"] .wa-b{background:#202C33;color:#E9EDEF}
+:root[data-theme="dark"] .wa-b.out{background:#005C4B}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wa-b{background:#202C33;color:#E9EDEF}
+  :root:not([data-theme="light"]) .wa-b.out{background:#005C4B}}
+.wa-k{align-self:flex-start;margin:7px 0 -3px;font-family:var(--mono);font-size:9px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--text-3)}
+.wa-btns{align-self:stretch;display:flex;flex-direction:column;gap:5px}
+.wa-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
+  background:#fff;border-radius:7px;padding:9px 26px;font-size:13px;font-weight:500;
+  color:#00A884;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .wa-btn{background:#202C33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wa-btn{background:#202C33}}
+.wa-btn em{position:absolute;right:8px;font-style:normal;font-family:var(--mono);font-size:9px;
+  color:var(--text-3)}
+.wa-btn.wa-loc::before{content:"";width:8px;height:8px;border-radius:50%;
+  border:2.5px solid #00A884}
+.wa-btn.wa-cta{flex-direction:column;gap:1px;padding:9px 12px;color:#1F2C34}
+:root[data-theme="dark"] .wa-btn.wa-cta{color:#E9EDEF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wa-btn.wa-cta{color:#E9EDEF}}
+.wa-btn.wa-cta i{font-style:normal;font-family:var(--mono);font-size:10px;color:#00A884}
+.wa-sheet{align-self:stretch;background:#fff;border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 1px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .wa-sheet{background:#202C33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wa-sheet{background:#202C33}}
+.wa-sheet-t{margin:0;padding:10px 12px;font-size:13px;font-weight:700;color:#1F2C34;
+  border-bottom:1px solid rgba(0,0,0,.08)}
+.wa-row{display:block;padding:8px 12px;border-bottom:1px solid rgba(0,0,0,.055)}
+.wa-row:last-child{border-bottom:0}
+.wa-row b{display:block;font-size:12.5px;font-weight:500;color:#1F2C34}
+.wa-row i{display:block;margin-top:1px;font-style:normal;font-size:11px;line-height:1.35;
+  color:#6C7A82}
+:root[data-theme="dark"] .wa-sheet-t,:root[data-theme="dark"] .wa-row b{color:#E9EDEF}
+:root[data-theme="dark"] .wa-sheet-t,:root[data-theme="dark"] .wa-row{
+  border-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .wa-row i{color:#9FB0B8}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wa-sheet-t,
+  :root:not([data-theme="light"]) .wa-row b{color:#E9EDEF}
+  :root:not([data-theme="light"]) .wa-row i{color:#9FB0B8}}
+.wa-strip{display:block;height:44px;margin:-1px -5px 7px;border-radius:4px;
+  background:repeating-linear-gradient(135deg,#D7E3D2,#D7E3D2 9px,#C6D7C0 9px,#C6D7C0 18px)}
+.wa-map{max-width:94%}
+.wa-sms{align-self:stretch;margin:3px 0;padding:9px 11px;border:1px dashed var(--line-strong);
+  border-radius:7px;background:var(--surface)}
+.wa-sms p{margin:4px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.5;
+  color:var(--text-2)}
+.wa-join{margin:5px auto;padding:3px 11px;border-radius:20px;background:rgba(0,0,0,.09);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--text-2)}
+:root[data-theme="dark"] .wa-join{background:rgba(255,255,255,.12)}
+.wa-inline-note{margin:2px 0;font-size:11.5px;line-height:1.45;font-style:italic;
+  color:var(--text-3)}
+.wa-end{align-self:stretch;margin-top:5px;padding:9px 11px;background:var(--surface);
+  border-top:2px solid var(--magenta);border-radius:0 0 7px 7px}
+.wa-end p{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--text-2)}
+.wa-solo{flex:0 0 auto;max-width:352px}
+.card .wa-solo{margin:13px 0 4px;max-width:100%}
+.wa-split{display:grid;gap:24px;grid-template-columns:minmax(0,340px) minmax(0,1fr);
+  align-items:start}
+@media (max-width:760px){.wa-split{grid-template-columns:minmax(0,1fr)}}
