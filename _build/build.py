@@ -1317,6 +1317,12 @@ WA_KIND = {"btn": "Reply buttons", "list": "List message", "loc": "Location requ
            "sms": "Leaves WhatsApp", "human": "Agent takes over"}
 
 
+def u16(x):
+    """What Meta counts when it measures a label: UTF-16 code units, so an
+    emoji costs two. Python's len() would quietly let an over-long row ship."""
+    return len(x.encode("utf-16-le")) // 2
+
+
 def br(x):
     return e(x).replace("\n", "<br>")
 
@@ -1330,7 +1336,7 @@ def wa_bubbles(msgs):
         elif t == "btn":
             out.append('<p class="wa-k">%s</p>' % WA_KIND["btn"])
             out.append('<div class="wa-btns">%s</div>' % "".join(
-                '<span class="wa-btn">%s<em>%d</em></span>' % (e(b), len(b)) for b in m["x"]))
+                '<span class="wa-btn">%s<em>%d</em></span>' % (e(b), u16(b)) for b in m["x"]))
         elif t == "list":
             rows = "".join(
                 '<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
@@ -1409,15 +1415,44 @@ def build_whatsapp():
             '<p class="tight">%s</p></div>'
             % (" accent-mag" if o["pick"] else "", e(o["label"]),
                e(o["head"]), br(o["body"]), o["why"]))
-    body += section("02", "The first message",
-                    "Four candidates for the one message that has to work on somebody who has "
-                    "just read a billboard and knows nothing else. Two of them are the "
-                    "founder\u2019s drafts, assessed rather than quietly replaced.",
-                    '<div class="grid g2">%s</div>' % "".join(cards))
+    body += section("02", "The welcome, and the button under it",
+                    "The chosen welcome is the founder\u2019s own. The three candidate button "
+                    "labels were measured against Meta\u2019s ceilings, and all three ended up "
+                    "used \u2014 just not all three as buttons.",
+                    '<div class="grid g2">%s</div>'
+                    '<h3 class="stage">Where each of the three went</h3>'
+                    '<div class="scroller"><table>'
+                    '<thead><tr><th>The line</th><th>Characters</th><th>Now serving as</th>'
+                    '<th>Why</th></tr></thead><tbody>%s</tbody></table></div>'
+                    % ("".join(cards), "".join(
+                        "<tr><td><b>%s</b></td><td><code>%d</code></td><td>%s</td>"
+                        "<td>%s</td></tr>"
+                        % (e(lab), u16(lab), e(use), why)
+                        for lab, use, why in D.WA_BUTTONS)))
+
+    body += section("03", "The four beats",
+                    "Every branch opens the same way, so that by the third parcel somebody is "
+                    "answering before they are asked. This is the shape \u2014 and it is why "
+                    "the thread teaches the system instead of merely operating it.",
+                    '<div class="grid g4">%s</div>'
+                    '<h3 class="stage">And the four at the close</h3>'
+                    '<div class="grid g4">%s</div>'
+                    % ("".join(
+                        '<div class="card accent-mag"><span class="lbl">%d &middot; %s</span>'
+                        '<div class="wa-b in wa-demo">%s</div>'
+                        '<p class="tight">%s</p></div>'
+                        % (i + 1, e(lab), br(ex), why)
+                        for i, (lab, ex, why) in enumerate(D.WA_BEATS)),
+                       "".join(
+                        '<div class="card"><span class="lbl">%d &middot; %s</span>'
+                        '<div class="wa-b in wa-demo">%s</div>'
+                        '<p class="tight">%s</p></div>'
+                        % (i + 1, e(lab), br(ex), why)
+                        for i, (lab, ex, why) in enumerate(D.WA_CLOSE))))
 
     rows = "".join('<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
                    for a, d in D.WA_MENU["rows"])
-    body += section("03", "The menu", None, """
+    body += section("04", "The menu", None, """
 <div class="wa-split">
   <div class="ph ph-plain">
     <div class="ph-dev"><div class="ph-scr">
@@ -1442,13 +1477,13 @@ def build_whatsapp():
       <div><b>Button</b><span>20 characters. &ldquo;%s&rdquo; is %d.</span></div>
       <div><b>Row title</b><span>24 characters. Longest here is %d.</span></div>
       <div><b>Row description</b><span>72 characters. Longest here is %d.</span></div>
-      <div><b>Rows</b><span>Ten allowed, six used. The ceiling is a design limit, not a technical one.</span></div>
+      <div><b>Rows</b><span>Ten allowed, %d used. The ceiling is a design limit, not a technical one.</span></div>
     </div>
   </div>
-</div>""" % (e(D.WA_MENU["button"]), len(D.WA_MENU["button"]), e(D.WA_MENU["title"]), rows,
-             D.WA_MENU["note"], e(D.WA_MENU["button"]), len(D.WA_MENU["button"]),
-             max(len(a) for a, _ in D.WA_MENU["rows"]),
-             max(len(d) for _, d in D.WA_MENU["rows"])))
+</div>""" % (e(D.WA_MENU["button"]), u16(D.WA_MENU["button"]), e(D.WA_MENU["title"]), rows,
+             D.WA_MENU["note"], e(D.WA_MENU["button"]), u16(D.WA_MENU["button"]),
+             max(u16(a) for a, _ in D.WA_MENU["rows"]),
+             max(u16(d) for _, d in D.WA_MENU["rows"]), len(D.WA_MENU["rows"])))
 
     for f in D.WA_FLOWS:
         body += section(f["n"], f["row"],

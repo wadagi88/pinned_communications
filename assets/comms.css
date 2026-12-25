@@ -634,3 +634,14 @@ body.mdl-open{overflow:hidden}
   .ph-dev{border-radius:26px;padding:7px}
   .ph-scr{border-radius:20px}
 }
+
+/* round fourteen · a single bubble used as an example inside a card */
+.wa-demo{margin:12px 0 2px;max-width:100%;align-self:auto;box-shadow:0 1px 2px rgba(0,0,0,.09)}
+.card .wa-demo{background:#fff;color:#1F2C34}
+:root[data-theme="dark"] .card .wa-demo{background:#202C33;color:#E9EDEF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .card .wa-demo{background:#202C33;color:#E9EDEF}}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(236px,1fr))}
+/* The location button now carries its own 📍 in the label, so the drawn
+   marker is a second pin saying the same thing. */
+.wa-btn.wa-loc::before{display:none}

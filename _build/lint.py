@@ -93,10 +93,15 @@ for t in D.TOUCHPOINTS:
 # ── WhatsApp interactive limits, and no path that stops in mid-air ─────────
 # Meta rejects an over-length row or button at send time, not at build time,
 # so the copy has to be measured here or it is measured by a customer.
+def u16(text):
+    """What Meta counts: UTF-16 code units, so an emoji is two, not one."""
+    return len(text.encode("utf-16-le")) // 2
+
+
 def wa_lim(where, text, cap, what):
-    if len(text) > cap:
+    if u16(text) > cap:
         fails.append("WhatsApp %s %s is %d chars (max %d): %r"
-                     % (where, what, len(text), cap, text))
+                     % (where, what, u16(text), cap, text))
 
 wa_lim("menu", D.WA_MENU["button"], 20, "button")
 for _t, _d in D.WA_MENU["rows"]:
@@ -146,7 +151,10 @@ for _f in D.WA_FLOWS:
                 prose.append(m["x"].lower())
     blob = " ".join(prose)
     for _opt in sorted(offered - pressed):
-        if _opt.lower() not in blob:
+        # The emoji is the label's decoration, not its name: prose that says
+        # "Adams Arcade" has answered "\U0001F512 Adams Arcade".
+        _bare = _opt.lstrip("".join(c for c in _opt if not c.isalnum())).strip().lower()
+        if _opt.lower() not in blob and _bare and _bare not in blob:
             warns.append("WhatsApp %s offers %r and never answers it"
                          % (_f["key"], _opt))
 

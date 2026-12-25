@@ -4468,3 +4468,626 @@ for _f in WA_FLOWS:
             for _m in _th["msgs"]:
                 if _m["t"] == "end":
                     _m["x"] += _extra
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND FOURTEEN · 25 December — the voice, the locker, and five rows
+#
+# Everything before this was structurally right and tonally wrong. The thread
+# explained itself in the register of a form ("Two things and we are done")
+# when it should have been doing what Pinned does everywhere else: clap for
+# the person, tell them how many steps there are, name them, and go.
+#
+# Four changes the founder called, all of them load-bearing:
+#
+#   1. POD becomes PARCEL LOCKER on every consumer surface. The competition
+#      has spent money teaching Nairobi "parcel locker" and "parcel machine".
+#      We are not going to spend ours teaching them a second word. Pod stays
+#      where it belongs — the host lane, where it is the product's name.
+#   2. "Track a parcel" and "I was sent a parcel" were one question wearing
+#      two hats. One row now, and the branch asks for the number.
+#   3. "Partner with Pinned" becomes "Get Pinned".
+#   4. Emoji, because this is WhatsApp and restraint reads as coldness here.
+#      One per beat, each carrying meaning. Never decoration.
+#
+# Five rows instead of six, and every opener now runs on the same four beats.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 30
+UPDATED = "25 December 2026 · the voice, the locker, and five rows"
+
+WA_LEDE = (
+    "A billboard cannot ask anyone to read a URL. It can ask for a number, because typing a "
+    "number into WhatsApp is already what people do all day. This page is everything waiting on "
+    "the other side of that number — the welcome, the menu, and every path run to the "
+    "point where it stops. The message types are Meta’s. The voice is ours, and it is the "
+    "same voice as the SMS, the app and the board: clap, count the steps, name them, go.")
+
+WA_OPENERS = [
+    dict(pick=True, label="Live",
+         head="Karibu. “Iko wapi?” ends here, with only one click.",
+         body="Whatever you are sending — or waiting for — starts here. No app, no "
+              "forms. Everything will happen right here FAST & SECURE.",
+         why="<b>It answers the board instead of repeating it.</b> The billboard asks "
+             "<i>Uko wapi?</i> — where are <i>you</i>. The parcel question is <i>Iko "
+             "wapi?</i> — where is <i>it</i>. One vowel apart, so the thread inherits the "
+             "hook without spending a rationed line twice. <i>One click</i> and <i>no app, no "
+             "forms</i> remove the two objections a billboard reader actually has, in that "
+             "order."),
+    dict(pick=False, label="Superseded",
+         head="This is the end of UKO WAPI?",
+         body="You have 100% visibility of your package.",
+         why="<b>Right idea, wrong spend.</b> UKO WAPI? is rationed to the board and the "
+             "sign-up SMS. And <i>your package</i> is wrong for somebody who has just read a "
+             "billboard: they have no package yet, which is the whole reason they are typing."),
+    dict(pick=False, label="Superseded",
+         head="Everything about your outgoing or incoming parcel is right here!",
+         body="Pinned has more options than you can imagine.",
+         why="<b>At first contact, options are a cost, not a boast.</b> <i>More than you can "
+             "imagine</i> reads as <i>this will take a while</i>. The ambition survives in the "
+             "menu, where it costs one tap instead of a paragraph."),
+]
+
+WA_BUTTONS = [
+    ("Let’s Get Started", "The button",
+     "The only one of the three inside Meta’s 20-character button ceiling, and it happens "
+     "to be the most Pinned of them: a verb, in the first person plural, with somewhere to go."),
+    ("Tap an option to start", "The sheet title",
+     "Four over the button limit, two under the list sheet’s 24. So it moves one layer "
+     "down and does its work there — it is the line above the six rows, which is exactly "
+     "the instruction it was written to give."),
+    ("Peace of Mind Starts Here", "The sign-off",
+     "Over both ceilings and too good to lose. It closes the send flow instead: the line "
+     "somebody reads the moment their parcel is booked, which is where peace of mind actually "
+     "arrives. A promise is cheap at the start of a journey and worth something at the end."),
+]
+
+WA_BEATS = [
+    ("Clap", "Great choice 👏", "Nobody thanks a form. Every branch opens by "
+     "acknowledging the tap, in two words, before it asks for anything. It costs four "
+     "characters and it is the difference between a service and a switchboard."),
+    ("Count", "2 steps and we’re done.",
+     "The number comes before the work, always. A person who knows there are two steps will "
+     "finish two steps; a person who does not know will abandon after one. This is the single "
+     "highest-value sentence in the thread."),
+    ("Name", "1️⃣ How it leaves you\n2️⃣ Where it goes",
+     "Naming the steps teaches how Pinned works while the person is using it. By the third "
+     "parcel they are answering before they are asked, which is the whole point."),
+    ("Go", "Let’s go! 🚀",
+     "A closing push, never a question. The message ends pointing at the thing to tap, so the "
+     "last thing read and the first thing done are the same thing."),
+]
+
+WA_CLOSE = [
+    ("Celebrate", "Done! 🎉 Peace of mind starts here.",
+     "The parcel is booked. This is the moment the promise on the billboard is either kept or "
+     "quietly dropped."),
+    ("Say where the code went", "Your locker code is on its way by SMS — never in this "
+     "chat.",
+     "Said out loud at the close of every flow that issues one. It is the sentence that makes "
+     "the counterfeit version of this thread fail."),
+    ("Say what happens next", "I’ll message you the moment it moves.",
+     "One promise, specific, and kept. No progress updates in between — those belong to "
+     "push, not here."),
+    ("Plant the next one", "Next time this is 3 taps — I remember your lockers 💚",
+     "The investment beat. The only sentence in the whole flow that is about the second parcel "
+     "rather than the first, and the reason a sender comes back without a campaign."),
+]
+
+WA_MENU = dict(
+    title="Tap an option to start", button="Let’s Get Started",
+    rows=[
+        ("📦 Send a parcel", "Two steps and it’s moving. Price before you pay."),
+        ("📍 Lockers near me", "The nearest parcel lockers, with their hours"),
+        ("🔎 Track my parcel", "Sent by you, or coming to you — find it here"),
+        ("🤝 Get Pinned", "For e-commerce, SACCOs, couriers and Pod hosts"),
+        ("💬 Talk to a person", "A real human, Mon–Sat 8am–8pm"),
+    ],
+    note="Five rows, down from six. <b>Track a parcel and I was sent a parcel were one question "
+         "wearing two hats</b> — both of them mean <i>where is it</i>, and the branch can "
+         "simply ask whether they have the number. The row that freed up was not refilled. "
+         "<b>Download the app is still not a row</b>: nobody’s goal is to install "
+         "something, so it is offered inside <i>Send a parcel</i> once intent exists. Rows 1 "
+         "and 4 carry revenue; rows 2, 3 and 5 are the reason the thread is trusted enough to "
+         "be used for 1 and 4.")
+
+
+WA_FLOWS = [
+    dict(key="send", n="05", row="📦 Send a parcel",
+         lede="The revenue path, and the one that has to teach the system while it runs. Two "
+              "steps, named before either is asked for, and the price shown before anybody is "
+              "asked to pay it.",
+         threads=[
+             dict(cap="5A · Drop at a locker", msgs=[
+                 _o("📦 Send a parcel"),
+                 _i("Great choice 👏 Let's get it moving.\n\n2 steps and we're done:\n"
+                    "1️⃣ How it leaves you\n2️⃣ Where it goes\n\nLet's go! 🚀"),
+                 _b("🔒 Drop at a locker", "🛵 A rider collects", "💰 Price first"),
+                 _o("🔒 Drop at a locker"),
+                 _i("Step 1 of 2 📍\n\nShare your location and I'll show you the lockers "
+                    "closest to you. One tap — nothing to type."),
+                 _loc("📍 Send location"), _sh(),
+                 _l("Your nearest lockers", [
+                     ("🔒 Langata Road", "1.2 km · open 24h · 31 lockers, 9 free now"),
+                     ("🔒 Adams Arcade", "2.4 km · 7am–9pm · 18 lockers, 4 free now"),
+                     ("🔒 Ngong Road", "3.1 km · open 24h · 24 lockers, 12 free now")]),
+                 _o("🔒 Langata Road"),
+                 _i("Langata Road ✅ That's step 1 done.\n\nStep 2 of 2 🎯 Where is it going?"),
+                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
+                 _o("🚪 To a door"),
+                 _i("Smart one — you don't need their address 😌\n\nJust send me the "
+                    "receiver's number. They choose the exact spot themselves, and that's your "
+                    "job finished."),
+                 _o("0722 000 111"),
+                 _i("Both steps done 🎉\n\n📍 Langata Road → wherever Amina chooses\n"
+                    "💰 KES 180, and you see it before you pay\n"
+                    "⏳ Free storage for 24 countable hours — the clock pauses overnight and "
+                    "whenever the locker is shut\n\nOne tap left 👇"),
+                 _c("Confirm my drop", "pinnedflow.net/sendparcel"),
+                 _s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 hours."),
+                 _i("Done! 🎉 Peace of mind starts here.\n\n🔐 Your locker code is on its way "
+                    "by SMS — never in this chat, and nobody from Pinned will ever ask you for "
+                    "it.\n\nI'll message you the moment it moves. Next time this is 3 taps — I "
+                    "remember your lockers 💚"),
+                 dict(t="end", x="The four closing beats in one message: celebrate, say where "
+                                 "the code went, say what happens next, plant the next parcel. "
+                                 "Adams Arcade and Ngong Road behave identically — the list is "
+                                 "three rows of one behaviour."),
+             ]),
+             dict(cap="5B · A rider collects", msgs=[
+                 _o("🛵 A rider collects"),
+                 _i("Even easier 👌 Same 2 steps, we just come to you.\n\nStep 1 of 2 📍 Where "
+                    "should the rider find you?"),
+                 _loc("📍 Send location"), _sh(),
+                 _i("Got you ✅ A rider is about 12 minutes away.\n\nStep 2 of 2 🎯 Where is it "
+                    "going?"),
+                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
+                 _o("🔒 Another locker"),
+                 _l("Which locker?", [
+                     ("🔒 Westlands", "Sarit · open 24h"),
+                     ("🔒 Kilimani", "Yaya · 7am–9pm"),
+                     ("🔒 CBD", "Kenyatta Avenue · open 24h")]),
+                 _o("🔒 Westlands"),
+                 _i("Both steps done 🎉\n\n🛵 Jamhuri → Westlands by rider\n💰 KES 390, paid "
+                    "when he lifts it\n\nOne tap left 👇"),
+                 _c("Confirm the pickup", "pinnedflow.net/sendparcel"),
+                 _i("Rider on the way! 🛵 His name and plate reach you by SMS before he "
+                    "arrives.\n\nIf he's late, just reply LATE here and a person picks it "
+                    "up — no menu, no waiting."),
+                 dict(t="end", x="Kilimani and CBD differ from Westlands in the price line and "
+                                 "nothing else. LATE is the only keyword in the whole thread, "
+                                 "and it exists because somebody standing in the road should "
+                                 "not have to find a menu."),
+             ]),
+             dict(cap="5C · Price first", msgs=[
+                 _o("💰 Price first"),
+                 _i("Of course 👌 Nobody should guess.\n\n1 step: tell me the two areas — "
+                    "Kilimani to Ruiru, for instance."),
+                 _o("Kilimani to Ruiru"),
+                 _i("Kilimani → Ruiru 📍\n\n🔒 Locker to locker, from KES 230\n🛵 Rider either "
+                    "end, from KES 390\n\nSize decides the rest, and you'll see the final "
+                    "figure before you pay a shilling. Shall we? 👇"),
+                 _b("🔒 Drop at a locker", "🛵 A rider collects", "🔄 Another route"),
+                 _n("Two of the three re-enter 5A and 5B at step 1. The third loops here."),
+                 dict(t="end", x="No terminal state of its own, by design — a price with no "
+                                 "way to act on it is a dead end dressed as an answer. Another "
+                                 "route asks for two areas again, as many times as somebody "
+                                 "wants."),
+             ]),
+             dict(cap="5D · Not sure yet", msgs=[
+                 _o("🤔 Not sure yet"),
+                 _i("No problem at all 😌 This is normal here.\n\nSend me the receiver's "
+                    "number and we'll ask them. Your parcel can start moving before anybody "
+                    "knows where it ends up."),
+                 _o("0722 000 111"),
+                 _i("Sorted ✅\n\n📍 Langata Road, destination open\n💰 KES 180 gets it moving\n"
+                    "🎯 If Amina picks a door instead of a locker, the difference is added when "
+                    "she chooses — not now\n\nOne tap left 👇"),
+                 _c("Confirm my drop", "pinnedflow.net/sendparcel"),
+                 _s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 hours."),
+                 _i("Done! 🎉 Amina gets her own link by SMS and picks from there.\n\nYou'll "
+                    "see her choice here the moment she makes it. Nothing else needed from "
+                    "you 💚"),
+                 dict(t="end", x="The only path where the price is not final at the point of "
+                                 "sale, and it says so twice in different words. A trip "
+                                 "floating on an unknown address is the normal case at Pinned, "
+                                 "so the copy opens by calling it normal."),
+             ]),
+         ]),
+
+    dict(key="locker", n="06", row="📍 Lockers near me",
+         lede="One step, one tap, no typing — and the path that proves why this channel beats "
+              "a web form on a phone at the side of a road.",
+         threads=[
+             dict(cap="6A · The three nearest", msgs=[
+                 _o("📍 Lockers near me"),
+                 _i("Easy one 👌 Just 1 step.\n\nShare your location and I'll show you what's "
+                    "closest. No address needed."),
+                 _loc("📍 Send location"), _sh(),
+                 _i("Here you go 📍\n\n🔒 Langata Road — 1.2 km, open 24h\n🔒 Adams Arcade — "
+                    "2.4 km, 7am–9pm\n🔒 Ngong Road — 3.1 km, open 24h\n\nAll three take small, "
+                    "medium and large parcels."),
+                 _pin("Pinned Locker · Langata Road"),
+                 _b("📦 Send from here", "ℹ️ Locker details", "🔄 Show three more"),
+                 dict(t="end", x="One step, and the buttons are the reward. The map pin is the "
+                                 "answer most people wanted; the three buttons are for the "
+                                 "ones who wanted more."),
+             ]),
+             dict(cap="6B · Locker details", msgs=[
+                 _o("ℹ️ Locker details"),
+                 _i("🔒 Langata Road\n\n🕐 Open 24 hours\n📦 31 lockers — S, M and L\n💳 M-Pesa "
+                    "and card\n📍 Inside the forecourt, left of the ATM\n\nAnything else? 👇"),
+                 _b("🧭 Directions", "📦 Send from here", "🔙 Back to the list"),
+                 _o("🧭 Directions"),
+                 _pin("Pinned Locker · Langata Road"),
+                 _i("There you are 🧭 Any free locker will do — no counter, no queue, nobody "
+                    "to ask."),
+                 dict(t="end", x="A pin, not a paragraph, and a last line that removes the "
+                                 "unasked question: do I need to speak to somebody? Back to "
+                                 "the list redraws 6A with the location already shared."),
+             ]),
+             dict(cap="6C · Show three more", msgs=[
+                 _o("🔄 Show three more"),
+                 _i("Casting wider 🔍\n\n🔒 Yaya — 4.0 km, 7am–9pm\n🔒 Prestige — 4.6 km, open "
+                    "24h\n🔒 Junction — 5.2 km, 8am–10pm\n\nThat's everything within 6 km."),
+                 _b("📦 Send from here", "ℹ️ Locker details", "🏠 Start again"),
+                 dict(t="end", x="Two pages and it stops, with a line that says so. A third "
+                                 "page would be a list, and a list is what the website is for. "
+                                 "Start again redraws the main menu."),
+             ]),
+             dict(cap="6D · Send from here", msgs=[
+                 _o("📦 Send from here"),
+                 _i("Perfect 👏 Step 1 is already done — Langata Road is your pickup.\n\n"
+                    "Step 2 of 2 🎯 Where is it going?"),
+                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
+                 _n("Identical to 5A from here, with step 1 already answered."),
+                 dict(t="end", x="Re-enters 05 at step 2 — Another locker is 5B, To a door is "
+                                 "5A and Not sure yet is 5D. The opener says step 1 is already "
+                                 "done rather than silently skipping it, because a step you "
+                                 "were not asked about is a step you do not learn."),
+             ]),
+         ]),
+
+    dict(key="track", n="07", row="🔎 Track my parcel",
+         lede="One row where there used to be two, because <i>track a parcel</i> and <i>I was "
+              "sent a parcel</i> are the same question asked by two different people. The "
+              "branch simply asks whether they have the number.",
+         threads=[
+             dict(cap="7A · Still moving", msgs=[
+                 _o("🔎 Track my parcel"),
+                 _i("Let's find it 🔎\n\n1 step: send me the parcel number. It looks like "
+                    "PF-4K2M9 and it's on your SMS from PINNED.\n\nNo number? Tap below 👇"),
+                 _b("🤷 I have no number", "📩 Only an SMS"),
+                 _o("PF-4K2M9"),
+                 _i("Found it ✅\n\n📦 PF-4K2M9 left Langata Road at 14:02\n🛵 With a runner "
+                    "now\n🎯 Due at Westlands by 16:30\n\nWant me to tell you when it lands?"),
+                 _b("🔔 Alert me", "⚠️ Report a problem"),
+                 _o("🔔 Alert me"),
+                 _i("Done 👍 One message when it's in the locker, and nothing in between. Go "
+                    "and do something else 😌"),
+                 dict(t="end", x="One promise, specific, and kept. “Nothing in "
+                                 "between” is the part that earns the next opt-in — "
+                                 "it tells somebody what we will NOT send them."),
+             ]),
+             dict(cap="7B · Waiting, handed on", msgs=[
+                 _o("PF-7T1C4"),
+                 _i("It's already there 🎉\n\n🔒 Locker 12 at Ngong Road\n⏰ Collect by 7pm "
+                    "tomorrow, then it moves to paid storage\n\n🔐 Your collection code came "
+                    "by SMS from PINNED. It never appears here, and nobody from Pinned will "
+                    "ask you for it."),
+                 _b("🧭 Directions", "⏰ I cannot make it", "👤 Someone else"),
+                 _o("👤 Someone else"),
+                 _i("Easy 👌 Send me their number. They get their own code, and yours stops "
+                    "working the second theirs is issued."),
+                 _o("0733 222 444"),
+                 _s("PINNED: Brian can collect PF-7T1C4 at Ngong Road, locker 12, until 7pm "
+                    "tomorrow. Code 8820."),
+                 _i("Handed over ✅ Brian has it, you're free.\n\nYou'll both get an SMS when "
+                    "it's out of the locker 💚"),
+                 dict(t="end", x="One live code at a time, said as a benefit rather than a "
+                                 "restriction — which is also the honest reason to hand "
+                                 "it over here instead of forwarding the original "
+                                 "message. Directions answers with a map pin, exactly "
+                                 "as 6B does."),
+             ]),
+             dict(cap="7C · No number — the gate", msgs=[
+                 _o("🤷 I have no number"),
+                 _i("No problem 😌 We'll find it another way.\n\n2 steps:\n1️⃣ The number the "
+                    "sender has for you\n2️⃣ A quick code so I know it's really you\n\n"
+                    "Let's go!"),
+                 _o("0722 000 111"),
+                 _s("PINNED: 5512 confirms it is you. We never ask for this by phone."),
+                 _i("Step 2 of 2 🔐 Read me those four digits."),
+                 _o("5512"),
+                 _i("Thank you ✅ It's you.\n\n📦 One parcel for that number — PF-7T1C4\n🔒 "
+                    "Locker 12 at Ngong Road\n⏰ Collect by 7pm tomorrow"),
+                 dict(t="end", x="A WhatsApp number proves nothing on its own, so nothing "
+                                 "leaves the thread until a code has gone to the number on the "
+                                 "parcel and come back. The two steps are counted out loud "
+                                 "like every other pair, so the check reads as service rather "
+                                 "than suspicion."),
+             ]),
+             dict(cap="7D · Only an SMS", msgs=[
+                 _o("📩 Only an SMS"),
+                 _i("That's plenty 👌 Forward it to me and I'll read the number out of it."),
+                 _o("PINNED: PF-7T1C4 is on its way to a locker near you. We'll text when it "
+                    "lands."),
+                 _i("Got it ✅ PF-7T1C4\n\n🔒 Locker 12 at Ngong Road\n⏰ Collect by 7pm "
+                    "tomorrow"),
+                 dict(t="end", x="Forwarding is what people do anyway. Reading the number out "
+                                 "of the message is cheaper than teaching anybody where to "
+                                 "find it."),
+             ]),
+             dict(cap="7E · No such parcel", msgs=[
+                 _o("PF-99999"),
+                 _i("Hmm, nothing on that one 🤔\n\nThe number on your SMS from PINNED starts "
+                    "PF- and has five characters after it. Shall we try again, or would you "
+                    "rather a person looked?"),
+                 _b("🔄 Try again", "💬 Talk to a person"),
+                 dict(t="end", x="Never guesses, and never quietly searches by the WhatsApp "
+                                 "number to be helpful — wrong number in, nothing out. "
+                                 "Talk to a person hands straight to 09."),
+             ]),
+             dict(cap="7F · Try again, then a person", msgs=[
+                 _o("🔄 Try again"),
+                 _i("Go ahead 👇"),
+                 _o("PF-8888"),
+                 _i("Still nothing 😕 I'll stop guessing — somebody will look this up "
+                    "properly."),
+                 _h("Daniel joined the chat"),
+                 dict(t="end", x="Two misses and it hands over. A third prompt is the point at "
+                                 "which a thread starts to feel like a machine arguing with "
+                                 "you."),
+             ]),
+             dict(cap="7G · Report a problem", msgs=[
+                 _o("⚠️ Report a problem"),
+                 _i("I'm sorry about that 🙏 Let's sort it.\n\nWhich is it?"),
+                 _b("🕐 It is late", "🔒 Wrong locker", "💬 Talk to a person"),
+                 _o("🕐 It is late"),
+                 _i("You're right — PF-4K2M9 is 40 minutes past its window ⏰\n\nI've flagged "
+                    "it and a person is looking at it now. You don't need to do anything."),
+                 _h("Grace joined the chat"),
+                 dict(t="end", x="A complaint is never left with the automation. Apologise, "
+                                 "confirm the fact in their favour, flag it, hand over "
+                                 "— in one message, because three would read as a stall. "
+                                 "Wrong locker takes the identical route."),
+             ]),
+             dict(cap="7H · Hold it longer", msgs=[
+                 _o("⏰ I cannot make it"),
+                 _i("Happens to everyone 😌 Three ways out — pick one:"),
+                 _b("⏳ Hold it longer", "🔁 Another locker", "🛵 Bring it to me"),
+                 _o("⏳ Hold it longer"),
+                 _i("Held to 7pm Saturday ✅\n\n💰 After the free 24 countable hours it's KES "
+                    "50 a day, added to collection\n⏳ The clock pauses overnight and whenever "
+                    "the locker is shut — so a Sunday costs you nothing"),
+                 dict(t="end", x="Paid storage is quoted before it is incurred, every time. A "
+                                 "charge nobody saw coming is the one that ends the account, "
+                                 "and the pause rule is the part that makes the number sound "
+                                 "fair instead of punitive."),
+             ]),
+             dict(cap="7I · Another locker", msgs=[
+                 _o("🔁 Another locker"),
+                 _i("Good thinking 👌 Where suits you better?"),
+                 _l("Move it to", [
+                     ("🔒 Westlands", "Sarit · 24h · KES 120"),
+                     ("🔒 Kilimani", "Yaya · 7am–9pm · KES 120"),
+                     ("🔒 CBD", "Kenyatta Avenue · 24h · KES 150")]),
+                 _o("🔒 Westlands"),
+                 _i("On the move ✅\n\n🔒 Westlands tonight\n💰 KES 120, added to collection\n"
+                    "⏰ New deadline 7pm Thursday\n\nYour new code arrives by SMS when it "
+                    "lands 🔐"),
+                 dict(t="end", x="The old code dies the moment the runner lifts the parcel, "
+                                 "not when the new one is sent — so the message promises "
+                                 "the new code on arrival, not now. Kilimani and CBD differ "
+                                 "only in the fee and the hours."),
+             ]),
+             dict(cap="7J · Bring it to me", msgs=[
+                 _o("🛵 Bring it to me"),
+                 _i("We can do that 🛵 1 step: where to?"),
+                 _loc("📍 Send location"), _sh(),
+                 _i("Got you ✅\n\n🛵 Ngong Road → you, within the hour\n💰 KES 290, paid on "
+                    "handover\n\nOne tap and he's moving 👇"),
+                 _c("Confirm delivery", "pinnedflow.net/sendparcel"),
+                 _i("He's on his way 🎉 Name and plate by SMS before he knocks."),
+                 dict(t="end", x="The one place on this page a receiver spends money, and it "
+                                 "is entirely their own choice. Everything else here is free "
+                                 "to them, which is why this is the only price in the flow "
+                                 "shown twice."),
+             ]),
+             dict(cap="7K · Change where it goes", msgs=[
+                 _i("Good news — you can still change where it goes, right up until the runner "
+                    "lifts it 🙌"),
+                 _b("🔁 Another locker", "🛵 Bring it to me", "👍 Leave it"),
+                 _o("👍 Leave it"),
+                 _i("Nothing changes then 👍 Locker 12 at Ngong Road, by 7pm tomorrow."),
+                 dict(t="end", x="One line and it stops: no confirmation of the confirmation, "
+                                 "and no cheerful sign-off on a question answered with a no. "
+                                 "The celebration beat is for progress, not for politeness."),
+             ]),
+         ]),
+
+    dict(key="getpinned", n="08", row="🤝 Get Pinned",
+         lede="Three audiences wanting three different things. One tap sorts them before a "
+              "word is wasted — and this is the only lane where the cabinet is called a "
+              "Pod, because to a host it is a product with a name.",
+         threads=[
+             dict(cap="8A · Courier or SACCO", msgs=[
+                 _o("🤝 Get Pinned"),
+                 _i("Karibu to the other side of Pinned 🤝\n\n1 step: tell me which one you "
+                    "are, and I'll show you exactly how it works for you. Let's go!"),
+                 _b("🚚 Courier or SACCO", "🛍️ Shop or seller", "🔒 Host a locker"),
+                 _o("🚚 Courier or SACCO"),
+                 _i("The shelf problem 👀 We know it well.\n\nHow many parcels sit on yours on "
+                    "an average night?"),
+                 _b("📉 Under 20", "📈 20 to 100", "🚀 Over 100"),
+                 _o("📈 20 to 100"),
+                 _i("That's up to 100 notifications a night we'd send on your behalf — each "
+                    "one naming you 📣\n\n✅ You keep the customer\n✅ You keep the brand\n✅ We "
+                    "make sure the parcel leaves the shelf\n\nHave a look 👇"),
+                 _c("See how it works", "pinnedflow.net/handover"),
+                 _b("📞 Call me", "📖 Let me read"),
+                 _o("📞 Call me"),
+                 _i("Of course 👍 Name, and the best time?"),
+                 _o("Joseph, after 4pm"),
+                 _i("Noted, Joseph ✅ Somebody calls this number after 4pm, Mon to Sat. "
+                    "Nothing else needed from you."),
+                 dict(t="end", x="Logged against the number with no form, because a form here "
+                                 "would undo the point of the channel. Under 20 gets 8A’s "
+                                 "message with the figure changed."),
+             ]),
+             dict(cap="8B · Over 100 a night", msgs=[
+                 _o("🚀 Over 100"),
+                 _i("Now we're talking 🚀\n\nAt that volume this stops being self-serve. You "
+                    "get a named contact, a monthly settlement and a board of your own.\n\n"
+                    "What's the business called?"),
+                 _o("Rift Valley Shuttle"),
+                 _i("Noted ✅ Somebody calls this number about Rift Valley Shuttle, Mon to "
+                    "Sat. Karibu 🤝"),
+                 dict(t="end", x="Over a hundred leaves the thread for a person. The "
+                                 "celebration beat does real work here — it is the only "
+                                 "signal a large operator gets that they have been recognised "
+                                 "as one."),
+             ]),
+             dict(cap="8C · Let me read", msgs=[
+                 _o("📖 Let me read"),
+                 _i("Take your time 😌 The link stays in this thread, and nothing happens on "
+                    "your side until you come back."),
+                 dict(t="end", x="No follow-up, no drip, no template two days later. Anything "
+                                 "after 24 hours needs Meta’s approval and their opt-in "
+                                 "and we have neither — so the copy does not imply one is "
+                                 "coming."),
+             ]),
+             dict(cap="8D · Shop or seller", msgs=[
+                 _o("🛍️ Shop or seller"),
+                 _i("The address chase 😮‍💨 Let's end it.\n\n1 question: how does it reach "
+                    "your buyer today?"),
+                 _b("🛵 Myself", "🚚 A courier", "🏠 Buyer collects"),
+                 _o("🛵 Myself"),
+                 _i("Then here's what changes 👇\n\n📣 Your buyer is told the second it's "
+                    "ready\n📍 They pick their own collection point\n😌 You never chase an "
+                    "address again\n\nFirst parcel is the demonstration."),
+                 _c("Start sending", "pinnedflow.net/sendparcel"),
+                 dict(t="end", x="Shops self-serve: no call, no form. Buyer collects gets the "
+                                 "same answer with the first line dropped."),
+             ]),
+             dict(cap="8E · A courier", msgs=[
+                 _o("🚚 A courier"),
+                 _i("Then keep them 👍 We're the last leg, not a replacement.\n\n🚚 Your "
+                    "courier drops at a locker\n🔒 Your buyer collects when it suits them\n😌 "
+                    "Nobody waits at home for anybody"),
+                 _c("See how it works", "pinnedflow.net/handover"),
+                 dict(t="end", x="The most common objection in this lane is <i>I already have "
+                                 "somebody</i>, so the first two words answer it before it is "
+                                 "raised."),
+             ]),
+             dict(cap="8F · Host a locker", msgs=[
+                 _o("🔒 Host a locker"),
+                 _i("Now this is a good one 👏\n\nA Pinned Pod — the cabinet itself — is about "
+                    "2 sqm against a wall. Unmanned, and every single person who collects "
+                    "there gets an SMS naming your place 📣\n\nWhat would you like to know?"),
+                 _b("💰 What it pays", "🧱 What you provide", "✍️ Apply"),
+                 _o("💰 What it pays"),
+                 _i("Two ways 💰\n\n1️⃣ A share of every collection, settled monthly\n2️⃣ The "
+                    "footfall — people walking in who had no other reason to\n\nWe send you "
+                    "the collection count each month, so it's a number you can hold us to "
+                    "rather than a claim we made once."),
+                 _c("Apply to host", "pinnedflow.app/partners"),
+                 dict(t="end", x="The only place in the thread where <i>Pod</i> appears, and "
+                                 "it is introduced as the cabinet’s name beside the word "
+                                 "the host already knows. To a consumer it is a parcel locker; "
+                                 "to a host it is a product."),
+             ]),
+             dict(cap="8G · What you provide", msgs=[
+                 _o("🧱 What you provide"),
+                 _i("Less than you'd think 😌\n\n🧱 A wall\n🔌 A socket\n📏 About 2 sqm\n\nNo "
+                    "staff, no counter, nothing to lock up at night — the Pod handles its own "
+                    "security."),
+                 _b("💰 What it pays", "✍️ Apply", "💬 Talk to a person"),
+                 _o("✍️ Apply"),
+                 _c("Apply to host", "pinnedflow.app/partners"),
+                 _i("Karibu 🤝 We read every one, and you'll hear from us within one working "
+                    "day, Mon to Sat."),
+                 dict(t="end", x="What it pays and Apply open the same application; Talk to a "
+                                 "person hands to 09. Somebody deciding about their own "
+                                 "premises reads in their own order, so every door has to be "
+                                 "open."),
+             ]),
+         ]),
+
+    dict(key="human", n="09", row="💬 Talk to a person",
+         lede="The row that makes the other four believable, and the only one with a clock on "
+              "it. The five-minute rule does not bend because a menu was put in front of it.",
+         threads=[
+             dict(cap="9A · In hours", msgs=[
+                 _o("💬 Talk to a person"),
+                 _i("On it 🙌 Somebody is picking this up now — usually under five "
+                    "minutes.\n\nWhile you wait, one tap helps them start faster. What's it "
+                    "about?"),
+                 _b("📦 A parcel", "💰 Money", "💬 Something else"),
+                 _o("💰 Money"),
+                 _h("Grace joined the chat"),
+                 _i("Grace here 👋 I can see the thread — give me the parcel number and I'll "
+                    "look at the charge myself."),
+                 dict(t="end", x="Anything about money goes to a person, always. The "
+                                 "automation never quotes a refund, never reverses a charge "
+                                 "and never explains a deduction — and the handover "
+                                 "happens before the question is asked a second time."),
+             ]),
+             dict(cap="9B · Out of hours", msgs=[
+                 _o("💬 Talk to a person"),
+                 _i("We're here Mon to Sat, 8am to 8pm 🕐 It's 21:40, so nobody's in.\n\nLeave "
+                    "it here and the first person in reads it at 8am. If it's about a parcel "
+                    "that's moving, I can answer that right now 👇"),
+                 _b("🔎 Track it instead", "✍️ Leave a message"),
+                 _o("✍️ Leave a message"),
+                 _i("Go ahead — one message is enough 👍"),
+                 _o("PF-7T1C4 was charged twice"),
+                 _i("Got it ✅ A person reads this at 8am and replies here. Lala salama 🌙"),
+                 dict(t="end", x="Logged, with one acknowledgement and no auto-reply in "
+                                 "between — two would be noise. The sign-off is the only "
+                                 "Kiswahili in the thread besides Karibu, and it is there "
+                                 "because of the hour, not for decoration."),
+             ]),
+             dict(cap="9C · A parcel", msgs=[
+                 _o("📦 A parcel"),
+                 _i("Which one? 📦 The number helps, but a description works too."),
+                 _o("The one going to Ruiru yesterday"),
+                 _h("Grace joined the chat"),
+                 _i("Grace here 👋 I can see two for Ruiru yesterday — is yours the 2kg box?"),
+                 dict(t="end", x="The automation gathers context and stops. It never tries to "
+                                 "resolve a vague description itself, because being wrong "
+                                 "about which parcel is worse than asking."),
+             ]),
+             dict(cap="9D · Something else", msgs=[
+                 _o("💬 Something else"),
+                 _i("Go ahead 👍 One message is enough, and Grace reads all of it."),
+                 _o("Do you deliver to Nakuru?"),
+                 _h("Grace joined the chat"),
+                 dict(t="end", x="No menu for the long tail. A free-text box and a person "
+                                 "costs less than guessing at a sixth row that is wrong for "
+                                 "most people."),
+             ]),
+             dict(cap="9E · Track it at 2am", msgs=[
+                 _o("🔎 Track it instead"),
+                 _i("I can do this one at any hour 🌙\n\n1 step: send me the parcel number."),
+                 _o("PF-4K2M9"),
+                 _i("Found it ✅ In locker 12 at Ngong Road since 19:40. Collect by 7pm "
+                    "tomorrow.\n\nSleep well 😌"),
+                 dict(t="end", x="The out-of-hours escape hatch, and the reason row 3 exists "
+                                 "at all. The one thing the thread can honestly do at 2am is "
+                                 "say where the parcel is — so that is the one thing it "
+                                 "offers."),
+             ]),
+         ]),
+]
+
+WA_RULES = WA_RULES[:5] + [
+    ("Emoji carry meaning or they do not appear",
+     "One per beat, each doing a job — 📍 a place, 🔒 a locker, "
+     "⏰ a deadline, 🎉 a finish. Never a row of them, never one in place of a "
+     "word, and never in a message about money going wrong."),
+    ("Parcel locker to a customer, Pod to a host",
+     "The competition has already taught Nairobi <i>parcel locker</i> and <i>parcel machine</i>. "
+     "We spend nothing teaching a second word — so the cabinet is a locker everywhere a "
+     "customer can see it, and a Pod only in 08, where it is a product being sold by name."),
+] + WA_RULES[5:]
