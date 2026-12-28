@@ -5697,11 +5697,11 @@ WA_SIM.update({
 # four orphan screens and it would be right to.
 WA_SIM["human"]["ooh"] = "human.ooh"
 
-for _k, _n in WA_SIM.items():
-    assert all("t" in _m for _m in _n["msgs"]), \
-        "%s: an option was passed as a message" % _k
-    assert all("k" in _o for _o in _n["opts"]), \
-        "%s: a message was passed as an option" % _k
+for _key, _node in WA_SIM.items():
+    assert all("t" in _msg for _msg in _node["msgs"]), \
+        "%s: an option was passed as a message" % _key
+    assert all("k" in _opt for _opt in _node["opts"]), \
+        "%s: a message was passed as an option" % _key
 
 _missing = sorted(({o["to"] for n in WA_SIM.values() for o in n["opts"]}
                    | {n["ooh"] for n in WA_SIM.values() if n.get("ooh")})
@@ -5817,3 +5817,152 @@ WA_SIM["send.confirm"]["msgs"] = [
 # without a bump ships stale to every browser that has already loaded the
 # page. Bumping for the tray sizing fix.
 BUILD = 36
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND TWENTY · 28 December — the API lane, and two doors that were one
+#
+# 1. GET PINNED > SHOP OR SELLER was selling the seller their own status
+#    quo back to them. It asked how they deliver today and then agreed with
+#    them. That is not the offer. The offer is an API: it plugs into their
+#    checkout, and the three things we need are a website, a number and an
+#    email. Ask for those and get on it.
+# 2. "To their door" and "Not sure yet" both ended in a phone number, which
+#    made them the same screen twice. The door branch now takes an address
+#    and quotes against it; not-sure-yet keeps the notify path. The quote is
+#    an approximation and the copy says so, with the exit to let the
+#    receiver choose kept one tap away.
+# 3. Confirm & pay collapsed two decisions into one button. Confirming a
+#    booking and choosing how to settle it are different, and pay-on-
+#    delivery only exists if the second one is asked.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 37
+UPDATED = "28 December 2026 · the API lane, and two doors that were one"
+
+# ── the opener, in the founder's own shape ───────────────────────────────
+WA_SIM["send"]["msgs"] = [
+    _i("Great choice \U0001F44F\n\nStep 1️⃣ Choose between a runner collecting from "
+       "you, or dropping it at your nearest parcel locker\nStep 2️⃣ Enter the "
+       "receiver’s destination — where it ends up\n\nStep 1 \U0001F447 (Let’s "
+       "get it moving.)")]
+WA_SIM["send"]["opts"] = [
+    _B("\U0001F512 Drop at a Pod", "send.drop"),
+    _B("\U0001F6F5 Collect from me", "send.runner"),
+    _B("\U0001F4B0 See the price", "send.price")]
+WA_SIM["send.price.quote"]["opts"][0] = _B("\U0001F512 Drop at a Pod", "send.drop")
+
+# ── their door: an address, and an honest estimate against it ────────────
+WA_SIM["send.door"]["msgs"] = [
+    _i("Their door it is \U0001F6AA\n\nType the address — estate, road, house or gate "
+       "number. The more you give me, the closer the price.")]
+WA_SIM["send.door"]["opts"] = [
+    _T("Mimosa Court, Riara Road, gate 4", "send.door.quote")]
+
+WA_SIM["send.door.quote"] = _S(
+    [_i("Got it \U0001F4CD Mimosa Court, Riara Road\n\n\U0001F4B0 About KES 340 — a "
+        "runner from Langata Road to the door\n\n⚠️ That is an estimate until the "
+        "runner finds the gate. If it comes out more than KES 50 over, we ask you before "
+        "charging it, never after.\n\nConfirm, then choose how to pay \U0001F447")],
+    [_B("✅ Confirm & choose", "send.pay"),
+     _B("\U0001F4E3 Let them choose", "send.open.name"),
+     _B("✏️ Change this", "send.dest")])
+
+# ── confirming and settling are two decisions, so they are two screens ───
+WA_SIM["send.confirm"]["msgs"] = [
+    _i("Both steps done \U0001F389\n\n\U0001F4E6 From Langata Road\n\U0001F3AF To Sarit, "
+       "Westlands\n\U0001F4B0 KES 180 — the figure before you pay, not after\n⏳ Free "
+       "storage for 24 countable hours. The clock pauses overnight and whenever the locker is "
+       "shut.\n\nConfirm, then choose how to pay \U0001F447")]
+WA_SIM["send.confirm"]["opts"] = [
+    _B("✅ Confirm & choose", "send.pay"),
+    _B("✏️ Change this", "send.dest"),
+    _C("See full details", _SEND_URL, "send.pay")]
+
+WA_SIM["send.pay"] = _S(
+    [_i("Confirmed ✅ Last thing — how would you like to settle it?")],
+    [_B("\U0001F4F2 Pay now", "send.pay.now"),
+     _B("\U0001F4B5 Pay on delivery", "send.pay.later")])
+
+WA_SIM["send.pay.now"] = _S(
+    [_n("M-Pesa STK push to the same number. No form and no browser — which is what the "
+        "welcome promised, and the reason this is a button in the thread rather than a link "
+        "out of it."),
+     _s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 hours."),
+     _i("Paid, and done! \U0001F389 Peace of mind starts here.\n\n\U0001F510 Your locker code "
+        "is on its way by SMS — never in this chat, and nobody from Pinned will ever ask "
+        "you for it.\n\nI’ll message you the moment it moves. Next time this is 3 taps "
+        "— I remember your Pods \U0001F49A")],
+    end="The four closing beats in one message: celebrate, say where the code went, say what "
+        "happens next, plant the next parcel. The last line is the only sentence in the whole "
+        "flow about the <i>second</i> parcel.")
+
+WA_SIM["send.pay.later"] = _S(
+    [_s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 hours."),
+     _i("Done! \U0001F389 Peace of mind starts here.\n\n\U0001F510 Your locker code is on its "
+        "way by SMS — never in this chat, and nobody from Pinned will ever ask you for "
+        "it.\n\U0001F4B5 KES 180 is settled on collection, by whoever picks it up.\n\n"
+        "I’ll message you the moment it moves \U0001F49A")],
+    end="Pay on delivery only exists because the question is asked. Note who pays in this "
+        "one: on a locker-to-locker send the person collecting settles it, so the line names "
+        "them rather than leaving the sender to assume it is still their bill.")
+
+del WA_SIM["send.done"]
+
+WA_SIM["track.bring.quote"]["opts"] = [_B("✅ Confirm & choose", "track.bring.pay")]
+WA_SIM["track.bring.pay"] = _S(
+    [_i("How would you like to settle it? \U0001F4B0")],
+    [_B("\U0001F4F2 Pay now", "track.bring.done"),
+     _B("\U0001F4B5 Pay on delivery", "track.bring.done")])
+
+
+# ── Get Pinned > shop or seller: an API, not a conversation about couriers
+# The old branch asked how they deliver today and then agreed with them.
+# A seller does not need Pinned's opinion of their courier; they need the
+# endpoint, and we need three things to open the door. Ask, then go.
+
+WA_SIM["gp.shop"] = _S(
+    [_i("Straight to it \U0001F50C Pinned is an API.\n\nIt sits in your checkout. The moment "
+        "an order is ready we tell your buyer, they pick their own collection point, and you "
+        "never type an address again.\n\nWhat would you like first?")],
+    [_B("\U0001F50C How it works", "gp.shop.how"),
+     _B("✍️ Count me in", "gp.shop.site"),
+     _B("\U0001F4AC Talk to a person", "human")])
+
+WA_SIM["gp.shop.how"] = _S(
+    [_i("Three calls, that’s the whole of it \U0001F6E0️\n\n1️⃣ "
+        "<code>POST /parcels</code> when an order is ready\n2️⃣ We message the "
+        "buyer and they choose where it goes\n3️⃣ A webhook tells you when it is "
+        "collected\n\nSandbox keys are free and there is no monthly fee — you pay per "
+        "parcel, same as anyone.")],
+    [_C("Read the docs", "pinnedflow.app/developers", "gp.shop.after")])
+
+WA_SIM["gp.shop.after"] = _S(
+    [], [_B("✍️ Count me in", "gp.shop.site"),
+         _B("\U0001F4AC Talk to a person", "human")])
+
+WA_SIM["gp.shop.site"] = _S(
+    [_i("Karibu \U0001F91D Three things and we’re on it:\n\n1️⃣ Your "
+        "website\n2️⃣ A number to call you on\n3️⃣ An email for the "
+        "sandbox keys\n\nStep 1 of 3 \U0001F447 What’s the site?")],
+    [_T("sokoni.co.ke", "gp.shop.phone")])
+
+WA_SIM["gp.shop.phone"] = _S(
+    [_i("Got it ✅ Step 2 of 3 \U0001F4DE Which number should we call?")],
+    [_T("0722 000 111", "gp.shop.email")])
+
+WA_SIM["gp.shop.email"] = _S(
+    [_i("Step 3 of 3 \U0001F4E7 And where do the sandbox keys go?")],
+    [_T("dev@sokoni.co.ke", "gp.shop.done")])
+
+WA_SIM["gp.shop.done"] = _S(
+    [_i("That’s us started \U0001F389\n\n\U0001F511 Sandbox keys reach "
+        "dev@sokoni.co.ke within one working day\n\U0001F4DE A developer calls 0722 000 111, "
+        "Mon to Sat, 8am to 8pm\n\nNothing else needed from you. Karibu \U0001F49A")],
+    end="Three questions, counted out loud like every other sequence here, and no form. The "
+        "seller lane is the one place the thread collects more than a single field, so the "
+        "step counter does real work — somebody who knows there are three will give all "
+        "three. Everything lands against the WhatsApp number, which we already have.")
+
+for _dead in ("gp.shop.self", "gp.shop.courier"):
+    del WA_SIM[_dead]
