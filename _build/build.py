@@ -1319,6 +1319,7 @@ SIM_JS = r"""
   if (!root) return;
   var D = JSON.parse(document.getElementById('sim-data').textContent);
   var body = root.querySelector('[data-body]');
+  var tray = root.querySelector('[data-tray]');
   var trail = root.querySelector('[data-trail]');
   var note = root.querySelector('[data-note]');
   var field = root.querySelector('[data-field]');
@@ -1419,10 +1420,10 @@ SIM_JS = r"""
     });
 
     var chips = [];
+    tray.innerHTML = '';
     if (last) {
       var ob = optionBlock(last);
-      if (ob.html) body.insertAdjacentHTML('beforeend',
-        '<div class="wa-opts">' + ob.html + '</div>');
+      tray.innerHTML = ob.html;
       chips = ob.typed;
       if (last.end) {
         note.hidden = false;
@@ -1442,7 +1443,12 @@ SIM_JS = r"""
       return '<li><code>' + esc(st.node) + '</code></li>';
     }).join('');
 
-    body.scrollTop = body.scrollHeight;
+    // Two frames: one for the insert to lay out, one for the tray to take
+    // its height out of the thread's.
+    requestAnimationFrame(function () {
+      body.scrollTop = body.scrollHeight;
+      requestAnimationFrame(function () { body.scrollTop = body.scrollHeight; });
+    });
   }
 
   function go(key, echo, kind) {
@@ -1522,6 +1528,7 @@ def simulator():
             '<span class="wa-who"><b>Pinned Flow</b><i>online</i></span>'
             '<span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span></div>'
             '<div class="wa-body" data-body></div>'
+            '<div class="wa-tray" data-tray></div>'
             '<div class="ph-input" data-input>'
             '<span class="ph-plus">+</span>'
             '<span class="ph-field" data-field>Message</span>'
@@ -1561,231 +1568,16 @@ def br(x):
     return e(x).replace("\n", "<br>")
 
 
-def wa_bubbles(msgs):
-    out = []
-    for m in msgs:
-        t = m["t"]
-        if t == "in":
-            out.append('<div class="wa-b in">%s</div>' % br(m["x"]))
-        elif t in ("out", "typed"):
-            # Two different acts that look identical in a screenshot: WhatsApp
-            # echoing a label somebody tapped (our emoji, our wording) and
-            # somebody's own typing (never either).
-            out.append('<div class="wa-out"><div class="wa-b out">%s</div>'
-                       '<span class="wa-src">%s</span></div>'
-                       % (br(m["x"]), "tapped" if t == "out" else "typed"))
-        elif t == "lbtn":
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["list"])
-            out.append('<div class="wa-btns"><span class="wa-btn wa-lbtn">%s'
-                       '<em>%d</em></span></div>' % (e(m["x"]), u16(m["x"])))
-        elif t == "btn":
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["btn"])
-            out.append('<div class="wa-btns">%s</div>' % "".join(
-                '<span class="wa-btn">%s<em>%d</em></span>' % (e(b), u16(b)) for b in m["x"]))
-        elif t == "list":
-            rows = "".join(
-                '<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
-                for a, d in m["rows"])
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["list"])
-            out.append('<div class="wa-sheet"><p class="wa-sheet-t">%s</p>%s</div>'
-                       % (e(m["title"]), rows))
-        elif t == "loc":
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["loc"])
-            out.append('<div class="wa-btns"><span class="wa-btn wa-loc">%s</span></div>'
-                       % e(m["x"]))
-        elif t == "shared":
-            out.append('<div class="wa-b out wa-map"><span class="wa-strip"></span>%s</div>'
-                       % e(m["x"]))
-        elif t == "pin":
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["pin"])
-            out.append('<div class="wa-b in wa-map"><span class="wa-strip"></span>%s</div>'
-                       % e(m["x"]))
-        elif t == "cta":
-            out.append('<p class="wa-k">%s</p>' % WA_KIND["cta"])
-            out.append('<div class="wa-btns"><span class="wa-btn wa-cta">%s'
-                       '<i>%s</i></span></div>' % (e(m["x"]), e(m["url"])))
-        elif t == "sms":
-            out.append('<div class="wa-sms"><span class="lbl">%s &middot; SMS from PINNED</span>'
-                       '<p>%s</p></div>' % (WA_KIND["sms"], br(m["x"])))
-        elif t == "human":
-            out.append('<p class="wa-join">%s</p>' % e(m["x"]))
-        elif t == "note":
-            out.append('<p class="ph-note">%s</p>' % e(m["x"]))
-        elif t == "end":
-            out.append('<div class="ph-end"><span class="lbl">Ends here</span>'
-                       '<p>%s</p></div>' % e(m["x"]))
-    return "".join(out)
-
-
-def wa_thread(th):
-    """One path, inside a handset. Annotations (the terminal state, and any
-    note about where a path rejoins another) sit UNDER the device, never in
-    the chat — the screen shows only what WhatsApp would actually show."""
-    inside = [m for m in th["msgs"] if m["t"] not in ("end", "note")]
-    after = [m for m in th["msgs"] if m["t"] in ("end", "note")]
-    return """
-<div class="ph">
-  <p class="ph-cap">%s</p>
-  <div class="ph-dev"><div class="ph-scr">
-    <div class="ph-bar"><span>09:41</span><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>
-    <div class="wa-hd">
-      <svg class="wa-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="wa-av">P</span>
-      <span class="wa-who"><b>Pinned Flow</b><i>online</i></span>
-      <span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span>
-    </div>
-    <div class="wa-body">%s</div>
-    <div class="ph-input"><span class="ph-plus">+</span><span class="ph-field">Message</span><span class="ph-mic"></span></div>
-  </div></div>
-  %s
-</div>""" % (e(th["cap"]), wa_bubbles(inside), wa_bubbles(after))
-
-
 def build_whatsapp():
+    """Only the walk. Everything that used to sit around it was a decision
+    already taken, and a settled decision on screen is just noise in front
+    of the thing you came to use."""
     body = phead("Foundations", "Build %d \u00b7 %s" % (D.BUILD, D.UPDATED),
                  "WhatsApp", D.WA_LEDE)
-
-    body += section("01", "Why the thread exists", None,
-                    '<div class="grid g2">%s</div>' % "".join(
-                        '<div class="card"><span class="lbl">%s</span>'
-                        '<p class="tight">%s</p></div>' % (e(t), x)
-                        for t, x in D.WA_WHY))
-
-    cards = []
-    for o in D.WA_OPENERS:
-        cards.append(
-            '<div class="card%s"><span class="lbl">%s</span>'
-            '<div class="wa wa-solo"><div class="wa-body">'
-            '<div class="wa-b in"><b>%s</b><br>%s</div></div></div>'
-            '<p class="tight">%s</p></div>'
-            % (" accent-mag" if o["pick"] else "", e(o["label"]),
-               e(o["head"]), br(o["body"]), o["why"]))
-    body += section("02", "How it starts",
-                    D.WA_ENTRY["lede"],
-                    '<div class="wa-set">%s</div>'
-                    '<h3 class="stage">Why the welcome is worded that way</h3>'
-                    '<div class="grid g2">%s</div>'
-                    '<h3 class="stage">And the button under it</h3>'
-                    '<p class="note">The three candidate labels were measured against '
-                    'Meta\u2019s ceilings, and all three ended up used \u2014 just not all '
-                    'three as buttons.</p>'
-                    '<div class="scroller"><table>'
-                    '<thead><tr><th>The line</th><th>Characters</th><th>Now serving as</th>'
-                    '<th>Why</th></tr></thead><tbody>%s</tbody></table></div>'
-                    % ("".join(wa_thread(t) for t in D.WA_ENTRY["threads"]),
-                       "".join(cards), "".join(
-                        "<tr><td><b>%s</b></td><td><code>%d</code></td><td>%s</td>"
-                        "<td>%s</td></tr>"
-                        % (e(lab), u16(lab), e(use), why)
-                        for lab, use, why in D.WA_BUTTONS)))
-
-
-    body += section("03", "Walk the whole thread",
-                    "Every screen below this point is behind a tap. Pick how you arrived, "
-                    "then go \u2014 buttons, list rows, a location share and typing all "
-                    "work, and nothing is shown until you ask for it. "
-                    "<b>%d screens, %d ways out of them, %d places it can end.</b> "
-                    "The flat gallery is gone: this is generated from the same graph the "
-                    "build checks, so the walkthrough and the spec cannot disagree."
-                    % (len(D.WA_SIM),
-                       sum(len(n["opts"]) for n in D.WA_SIM.values()),
-                       sum(1 for n in D.WA_SIM.values() if n["end"])),
-                    simulator())
-
-    body += section("04", "The four beats",
-                    "Every branch opens the same way, so that by the third parcel somebody is "
-                    "answering before they are asked. This is the shape \u2014 and it is why "
-                    "the thread teaches the system instead of merely operating it.",
-                    '<div class="grid g4">%s</div>'
-                    '<h3 class="stage">And the four at the close</h3>'
-                    '<div class="grid g4">%s</div>'
-                    % ("".join(
-                        '<div class="card accent-mag"><span class="lbl">%d &middot; %s</span>'
-                        '<div class="wa-b in wa-demo">%s</div>'
-                        '<p class="tight">%s</p></div>'
-                        % (i + 1, e(lab), br(ex), why)
-                        for i, (lab, ex, why) in enumerate(D.WA_BEATS)),
-                       "".join(
-                        '<div class="card"><span class="lbl">%d &middot; %s</span>'
-                        '<div class="wa-b in wa-demo">%s</div>'
-                        '<p class="tight">%s</p></div>'
-                        % (i + 1, e(lab), br(ex), why)
-                        for i, (lab, ex, why) in enumerate(D.WA_CLOSE))))
-
-    rows = "".join('<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
-                   for a, d in D.WA_MENU["rows"])
-    body += section("05", "The menu", None, """
-<div class="wa-split">
-  <div class="ph ph-plain">
-    <div class="ph-dev"><div class="ph-scr">
-    <div class="ph-bar"><span>09:41</span><span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>
-    <div class="wa-hd">
-      <svg class="wa-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="wa-av">P</span>
-      <span class="wa-who"><b>Pinned Flow</b><i>online</i></span>
-      <span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span>
-    </div>
-    <div class="wa-body">
-      <p class="wa-k">List message</p>
-      <div class="wa-btns"><span class="wa-btn">%s<em>%d</em></span></div>
-      <div class="wa-sheet"><p class="wa-sheet-t">%s</p>%s</div>
-    </div>
-    <div class="ph-input"><span class="ph-plus">+</span><span class="ph-field">Message</span><span class="ph-mic"></span></div>
-    </div></div>
-  </div>
-  <div>
-    <p>%s</p>
-    <div class="kv">
-      <div><b>Button</b><span>20 characters. &ldquo;%s&rdquo; is %d.</span></div>
-      <div><b>Row title</b><span>24 characters. Longest here is %d.</span></div>
-      <div><b>Row description</b><span>72 characters. Longest here is %d.</span></div>
-      <div><b>Rows</b><span>Ten allowed, %d used. The ceiling is a design limit, not a technical one.</span></div>
-    </div>
-  </div>
-</div>""" % (e(D.WA_MENU["button"]), u16(D.WA_MENU["button"]), e(D.WA_MENU["title"]), rows,
-             D.WA_MENU["note"], e(D.WA_MENU["button"]), u16(D.WA_MENU["button"]),
-             max(u16(a) for a, _ in D.WA_MENU["rows"]),
-             max(u16(d) for _, d in D.WA_MENU["rows"]), len(D.WA_MENU["rows"])))
-
-
-    body += section("06", "Where every path ends",
-                    "Twenty-four terminal states, each one a decision about where the "
-                    "automation stops. Reach any of them in the simulator above and the same "
-                    "note appears beside the handset.",
-                    '<div class="scroller"><table><thead><tr><th>Ends at</th>'
-                    '<th>Why it stops there</th></tr></thead><tbody>'
-                    + "".join('<tr><td><code>%s</code></td><td>%s</td></tr>' % (k, n["end"])
-                              for k, n in D.WA_SIM.items() if n["end"])
-                    + '</tbody></table></div>')
-
-
-    body += section("07", "What this thread never does",
-                    "Every one of these is a line somebody will be tempted to cross because it "
-                    "would be helpful. Each of them is the reason a fake Pinned thread fails.",
-                    '<div class="grid g2">%s</div>' % "".join(
-                        '<div class="card accent-org"><span class="lbl">%s</span>'
-                        '<p class="tight">%s</p></div>' % (e(t), x)
-                        for t, x in D.WA_RULES))
-
-    types = "".join(
-        "<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(a), e(b), c)
-        for a, b, c in D.WA_TYPES)
-    body += section("08", "Before any of it works",
-                    "The message types are Meta\u2019s and cost nothing to design against. The "
-                    "four lines under the table are the ones that cost money or time, and all "
-                    "four are decisions rather than tasks.", """
-<div class="scroller"><table>
-  <thead><tr><th>In the thread</th><th>Message type</th><th>The limit that bites</th></tr></thead>
-  <tbody>%s</tbody>
-</table></div>
-<div class="grid g2" style="margin-top:20px">%s</div>""" % (types, "".join(
-        '<div class="card"><span class="lbl">%s</span><p class="tight">%s</p></div>'
-        % (e(t), x) for t, x in D.WA_BUILD)))
-
+    body += '<div class="wrap">' + simulator() + "</div>"
     return page("whatsapp.html", "WhatsApp \u00b7 Pinned Communications",
-                "The WhatsApp thread behind the billboard number: the first message, the menu, "
-                "and all six paths run to a terminal state.", body, "whatsapp.html")
-
+                "Every path of the Pinned WhatsApp thread, walkable one tap at a time.",
+                body, current="whatsapp.html")
 
 def main():
     previews = build_email_previews()

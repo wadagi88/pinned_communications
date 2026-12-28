@@ -5715,3 +5715,16 @@ WA_SIM_LANES = [
     ("gp",    "08", "\U0001F91D Get Pinned"),
     ("human", "09", "\U0001F4AC Talk to a person"),
 ]
+
+
+# ── Round seventeen · 28 December ───────────────────────────────────────
+# The page is the walk and nothing else. Everything that surrounded it —
+# why the thread exists, the welcome's wording, the four beats, the menu's
+# character budget, the table of endings — were decisions already taken and
+# consumed. On screen they were just distance between the founder and the
+# thing they came to use.
+BUILD = 33
+UPDATED = "28 December 2026 · the walk, and only the walk"
+WA_LEDE = ("Every screen is behind a tap. Choose how you arrived, or open a lane directly, "
+           "then go — buttons, list rows, location shares and typing all work, and "
+           "nothing appears until you ask for it.")
