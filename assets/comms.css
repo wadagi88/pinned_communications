@@ -645,3 +645,11 @@ body.mdl-open{overflow:hidden}
 /* The location button now carries its own 📍 in the label, so the drawn
    marker is a second pin saying the same thing. */
 .wa-btn.wa-loc::before{display:none}
+
+/* round fifteen · an outgoing bubble says which act produced it */
+.wa-out{display:flex;flex-direction:column;align-items:flex-end;align-self:flex-end;
+  max-width:84%}
+.wa-out .wa-b.out{max-width:100%;align-self:auto;margin:0}
+.wa-src{font:400 9px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-3);opacity:.75;margin:4px 3px 0}
+.wa-btn.wa-lbtn{color:var(--flow);font-weight:500}

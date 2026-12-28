@@ -4600,10 +4600,12 @@ WA_FLOWS = [
          threads=[
              dict(cap="5A · Drop at a locker", msgs=[
                  _o("📦 Send a parcel"),
-                 _i("Great choice 👏 Let's get it moving.\n\n2 steps and we're done:\n"
-                    "1️⃣ How it leaves you\n2️⃣ Where it goes\n\nLet's go! 🚀"),
-                 _b("🔒 Drop at a locker", "🛵 A rider collects", "💰 Price first"),
-                 _o("🔒 Drop at a locker"),
+                 _i("Great choice 👏 Let's get it moving.\n\n2 steps and it's done:\n"
+                    "1️⃣ Pickup — you drop it, or our rider comes for it\n"
+                    "2️⃣ Destination — where it ends up\n\n"
+                    "Step 1 👇 (or get the price first, if you'd rather)"),
+                 _b("🔒 I'll drop it off", "🛵 Collect from me", "💰 Price first"),
+                 _o("🔒 I'll drop it off"),
                  _i("Step 1 of 2 📍\n\nShare your location and I'll show you the lockers "
                     "closest to you. One tap — nothing to type."),
                  _loc("📍 Send location"), _sh(),
@@ -4613,8 +4615,8 @@ WA_FLOWS = [
                      ("🔒 Ngong Road", "3.1 km · open 24h · 24 lockers, 12 free now")]),
                  _o("🔒 Langata Road"),
                  _i("Langata Road ✅ That's step 1 done.\n\nStep 2 of 2 🎯 Where is it going?"),
-                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
-                 _o("🚪 To a door"),
+                 _b("🔒 To a locker", "🚪 To their door", "🤔 Not sure yet"),
+                 _o("🚪 To their door"),
                  _i("Smart one — you don't need their address 😌\n\nJust send me the "
                     "receiver's number. They choose the exact spot themselves, and that's your "
                     "job finished."),
@@ -4635,14 +4637,14 @@ WA_FLOWS = [
                                  "three rows of one behaviour."),
              ]),
              dict(cap="5B · A rider collects", msgs=[
-                 _o("🛵 A rider collects"),
+                 _o("🛵 Collect from me"),
                  _i("Even easier 👌 Same 2 steps, we just come to you.\n\nStep 1 of 2 📍 Where "
                     "should the rider find you?"),
                  _loc("📍 Send location"), _sh(),
                  _i("Got you ✅ A rider is about 12 minutes away.\n\nStep 2 of 2 🎯 Where is it "
                     "going?"),
-                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
-                 _o("🔒 Another locker"),
+                 _b("🔒 To a locker", "🚪 To their door", "🤔 Not sure yet"),
+                 _o("🔒 To a locker"),
                  _l("Which locker?", [
                      ("🔒 Westlands", "Sarit · open 24h"),
                      ("🔒 Kilimani", "Yaya · 7am–9pm"),
@@ -4667,7 +4669,7 @@ WA_FLOWS = [
                  _i("Kilimani → Ruiru 📍\n\n🔒 Locker to locker, from KES 230\n🛵 Rider either "
                     "end, from KES 390\n\nSize decides the rest, and you'll see the final "
                     "figure before you pay a shilling. Shall we? 👇"),
-                 _b("🔒 Drop at a locker", "🛵 A rider collects", "🔄 Another route"),
+                 _b("🔒 I'll drop it off", "🛵 Collect from me", "🔄 Another route"),
                  _n("Two of the three re-enter 5A and 5B at step 1. The third loops here."),
                  dict(t="end", x="No terminal state of its own, by design — a price with no "
                                  "way to act on it is a dead end dressed as an answer. Another "
@@ -4739,10 +4741,10 @@ WA_FLOWS = [
                  _o("📦 Send from here"),
                  _i("Perfect 👏 Step 1 is already done — Langata Road is your pickup.\n\n"
                     "Step 2 of 2 🎯 Where is it going?"),
-                 _b("🔒 Another locker", "🚪 To a door", "🤔 Not sure yet"),
+                 _b("🔒 To a locker", "🚪 To their door", "🤔 Not sure yet"),
                  _n("Identical to 5A from here, with step 1 already answered."),
-                 dict(t="end", x="Re-enters 05 at step 2 — Another locker is 5B, To a door is "
-                                 "5A and Not sure yet is 5D. The opener says step 1 is already "
+                 dict(t="end", x="Re-enters 05 at step 2 — To a locker is 5B, To their door "
+                                 "is 5A and Not sure yet is 5D. The opener says step 1 is "
                                  "done rather than silently skipping it, because a step you "
                                  "were not asked about is a step you do not learn."),
              ]),
@@ -5090,4 +5092,96 @@ WA_RULES = WA_RULES[:5] + [
      "The competition has already taught Nairobi <i>parcel locker</i> and <i>parcel machine</i>. "
      "We spend nothing teaching a second word — so the cabinet is a locker everywhere a "
      "customer can see it, and a Pod only in 08, where it is a product being sold by name."),
+] + WA_RULES[5:]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND FIFTEEN · 28 December — where it starts, and what step 1 actually is
+#
+# Three faults, all of them mine.
+#
+#   1. THE THREAD HAD NO BEGINNING. Every handset opened on a reply, as if
+#      the welcome arrived unprompted. It does not. It fires because somebody
+#      sent something first — typed the number off a board, or tapped a
+#      click-to-WhatsApp ad and let Meta write the line for them. That
+#      inbound message is the whole mechanism and it was not drawn.
+#   2. THE OUTGOING BUBBLES ALL LOOKED TYPED. A person typing "0722 000 111"
+#      and WhatsApp echoing a button label they tapped are not the same act,
+#      and one of them carries an emoji the person never chose. Every
+#      outgoing bubble is now marked tapped or typed, and nothing in a typed
+#      bubble is ever anything but plain text somebody could have written.
+#   3. STEP 1 HAD NO ORDINARY MEANING. "How it leaves you" is not a sentence
+#      anybody says. Worse, the three buttons under it did not answer it:
+#      two were pickup modes and the third was a price enquiry. The steps are
+#      now named in the words a person would use, the buttons are literal
+#      answers to them, and the side door is called a side door.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 31
+UPDATED = "28 December 2026 · where it starts, and what step 1 actually is"
+
+# --- 1. The inbound message that starts everything ------------------------
+
+_WELCOME = ("Karibu. “Iko wapi?” ends here, with only one click.\n\n"
+            "Whatever you are sending — or waiting for — starts here. No app, no "
+            "forms. Everything will happen right here FAST & SECURE.")
+
+def _lb(x):
+    """The button that hangs under an interactive list message and opens the
+    sheet. Distinct from _l, which draws the sheet already open."""
+    return dict(t="lbtn", x=x)
+
+
+WA_ENTRY = dict(
+    lede="Nothing here is ever sent unprompted. The welcome is a reply, and this is what it "
+         "is replying to — two ways in, one of them written by Meta, and the same answer "
+         "to both.",
+    threads=[
+        dict(cap="E1 · Typed the number off a board",
+             msgs=[_o("Hi"), _i(_WELCOME), _lb("Let’s Get Started"),
+                   dict(t="end", x="Anything at all opens it — <i>Hi</i>, <i>Niaje</i>, a "
+                                   "parcel number, a full sentence, a sticker. There is no "
+                                   "keyword to get right, because a billboard cannot teach "
+                                   "one and a person squinting at a moving car will not "
+                                   "remember it.")]),
+        dict(cap="E2 · Tapped the ad on Instagram",
+             msgs=[_n("A click-to-WhatsApp ad opens the thread with its line already written. "
+                      "The person only taps send."),
+                   _o("I saw your ad and want to send a parcel"), _i(_WELCOME),
+                   _lb("Let’s Get Started"),
+                   dict(t="end", x="Same welcome, same menu. The prefilled line is the "
+                                   "<i>ad’s</i> words, not the person’s, so reading "
+                                   "intent out of it would be reading our own copy back to "
+                                   "ourselves. It is set per ad in Meta and the thread "
+                                   "ignores it.")]),
+        dict(cap="E3 · Asked a real question",
+             msgs=[_o("where is my parcel"), _i(_WELCOME), _lb("Let’s Get Started"),
+                   dict(t="end", x="Even a clear request gets the menu. Guessing intent from "
+                                   "free text is how a thread ends up answering the wrong "
+                                   "question confidently — the menu costs one tap and is "
+                                   "never wrong. The first branch of <i>Track my parcel</i> "
+                                   "asks for the number anyway, so nothing is lost.")]),
+    ])
+
+# --- 2. Tapped or typed, never both -------------------------------------
+
+def _mark_typed(threads):
+    """An outgoing bubble is WhatsApp echoing a label the person tapped, or it
+    is the person's own typing. Only the first kind carries an emoji, because
+    only the first kind was written by us. The label tells them apart, and the
+    test is simply whether the line opens with one of our emoji."""
+    for _th in threads:
+        for _m in _th["msgs"]:
+            if _m["t"] == "out" and _m["x"][:1].isascii():
+                _m["t"] = "typed"
+
+
+_mark_typed([_th for _f in WA_FLOWS for _th in _f["threads"]] + WA_ENTRY["threads"])
+
+WA_RULES = WA_RULES[:5] + [
+    ("A step is named in the words somebody would use",
+     "<i>Pickup</i> and <i>destination</i>, not <i>how it leaves you</i>. And the buttons "
+     "under a named step are literal answers to it — if one of them is a side door, like "
+     "<i>Price first</i>, the copy says so in the same breath rather than leaving three "
+     "options that answer two different questions."),
 ] + WA_RULES[5:]

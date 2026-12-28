@@ -1331,8 +1331,19 @@ def wa_bubbles(msgs):
     out = []
     for m in msgs:
         t = m["t"]
-        if t in ("in", "out"):
-            out.append('<div class="wa-b %s">%s</div>' % (t, br(m["x"])))
+        if t == "in":
+            out.append('<div class="wa-b in">%s</div>' % br(m["x"]))
+        elif t in ("out", "typed"):
+            # Two different acts that look identical in a screenshot: WhatsApp
+            # echoing a label somebody tapped (our emoji, our wording) and
+            # somebody's own typing (never either).
+            out.append('<div class="wa-out"><div class="wa-b out">%s</div>'
+                       '<span class="wa-src">%s</span></div>'
+                       % (br(m["x"]), "tapped" if t == "out" else "typed"))
+        elif t == "lbtn":
+            out.append('<p class="wa-k">%s</p>' % WA_KIND["list"])
+            out.append('<div class="wa-btns"><span class="wa-btn wa-lbtn">%s'
+                       '<em>%d</em></span></div>' % (e(m["x"]), u16(m["x"])))
         elif t == "btn":
             out.append('<p class="wa-k">%s</p>' % WA_KIND["btn"])
             out.append('<div class="wa-btns">%s</div>' % "".join(
@@ -1415,16 +1426,20 @@ def build_whatsapp():
             '<p class="tight">%s</p></div>'
             % (" accent-mag" if o["pick"] else "", e(o["label"]),
                e(o["head"]), br(o["body"]), o["why"]))
-    body += section("02", "The welcome, and the button under it",
-                    "The chosen welcome is the founder\u2019s own. The three candidate button "
-                    "labels were measured against Meta\u2019s ceilings, and all three ended up "
-                    "used \u2014 just not all three as buttons.",
+    body += section("02", "How it starts",
+                    D.WA_ENTRY["lede"],
+                    '<div class="wa-set">%s</div>'
+                    '<h3 class="stage">Why the welcome is worded that way</h3>'
                     '<div class="grid g2">%s</div>'
-                    '<h3 class="stage">Where each of the three went</h3>'
+                    '<h3 class="stage">And the button under it</h3>'
+                    '<p class="note">The three candidate labels were measured against '
+                    'Meta\u2019s ceilings, and all three ended up used \u2014 just not all '
+                    'three as buttons.</p>'
                     '<div class="scroller"><table>'
                     '<thead><tr><th>The line</th><th>Characters</th><th>Now serving as</th>'
                     '<th>Why</th></tr></thead><tbody>%s</tbody></table></div>'
-                    % ("".join(cards), "".join(
+                    % ("".join(wa_thread(t) for t in D.WA_ENTRY["threads"]),
+                       "".join(cards), "".join(
                         "<tr><td><b>%s</b></td><td><code>%d</code></td><td>%s</td>"
                         "<td>%s</td></tr>"
                         % (e(lab), u16(lab), e(use), why)
