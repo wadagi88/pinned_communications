@@ -719,3 +719,11 @@ button.wa-row:hover{background:rgba(122,175,42,.09)}
   .sim-side{position:static}}
 /* the whole handset should clear a laptop viewport without a scroll */
 .ph-sim .ph-scr{height:600px}
+
+/* The tray was capped at a fraction of the screen, which clipped the fifth
+   menu row by 35px — the same stall in a smaller place. Let it size to its
+   content instead, and hold a floor under the thread so it can never be
+   squeezed to nothing. */
+.ph-sim .ph-scr{height:646px}
+.ph-sim .wa-body{min-height:120px}
+.wa-tray{max-height:calc(100% - 232px)}

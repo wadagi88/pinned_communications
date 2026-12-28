@@ -139,6 +139,16 @@ for _k, _n in D.WA_SIM.items():
     if not _n["opts"] and not _n["end"]:
         fails.append("WhatsApp %s has no options and no terminal note" % _k)
 
+# A list sheet with nothing above it reads as a skipped beat. The one
+# exception is a sheet opened by a list button, where the sheet belongs to
+# the message that carried the button and a line above it would be a second
+# message nobody sent.
+_lbtn_to = {_o["to"] for _n in D.WA_SIM.values() for _o in _n["opts"]
+            if _o["k"] == "lbtn"}
+for _k, _n in D.WA_SIM.items():
+    if _n["sheet"] and not _n["msgs"] and _k not in _lbtn_to:
+        fails.append("WhatsApp %s opens a list sheet with no message above it" % _k)
+
 # Unreachable nodes are screens nobody can get to: dead copy that still reads
 # as shipped. Walk the graph from the welcome and see what is left over.
 _seen, _queue = {"welcome"}, ["welcome"]

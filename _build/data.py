@@ -5728,3 +5728,92 @@ UPDATED = "28 December 2026 · the walk, and only the walk"
 WA_LEDE = ("Every screen is behind a tap. Choose how you arrived, or open a lane directly, "
            "then go — buttons, list rows, location shares and typing all work, and "
            "nothing appears until you ask for it.")
+
+
+# ── Round eighteen · 28 December ────────────────────────────────────────
+# Two list screens opened straight into the sheet with nothing said above
+# it. Accurate to how Meta renders a list, but walking it felt like the
+# thread had skipped a beat. The menu stays bare on purpose: its sheet IS
+# the welcome's list message, so a line above it would be a second message
+# nobody sent.
+BUILD = 34
+UPDATED = "28 December 2026 · the walk, and only the walk"
+
+WA_SIM["send.drop.list"]["msgs"] = [
+    _i("Perfect \U0001F44C Three within reach of you right now.\n\nPick one and step 1 is "
+       "done.")]
+
+WA_SIM["track.move"]["msgs"] = [
+    _i("Good thinking \U0001F44C Where suits you better?")]
+
+
+# ── Round nineteen · 28 December ────────────────────────────────────────
+# You cannot charge for a trip whose destination nobody knows yet. Confirm
+# & pay was sitting at the end of every send branch, including the two that
+# deliberately leave the destination open — so the thread was quoting a
+# final price for a journey it could not price.
+#
+# The rule, and it is a clean one:
+#   destination KNOWN   (sender picked the receiving locker) -> confirm & pay
+#   destination OPEN    (receiver picks a door, or has not chosen yet)
+#                       -> notify the receiver, price and payment follow
+#
+# Both open branches now run through their own name step into a notify
+# node. "To their door" was the one that nearly shipped wrong: the copy
+# says in as many words that the sender does not need the address, and then
+# the next screen asked them to pay for a route to it.
+BUILD = 35
+
+WA_SIM["send.door"]["opts"] = [_T("0722 000 111", "send.open.name")]
+WA_SIM["send.unsure"]["opts"] = [_T("0722 000 111", "send.open.name")]
+
+WA_SIM.update({
+
+ "send.open.name": _S([_i("Almost there \U0001F64C\n\nI already have your number — "
+                          "you’re messaging me from it, so there is nothing to "
+                          "verify.\n\nWhatsApp tells me you go by *Daniel*. Is that the name "
+                          "they should see when I message them?")],
+                      [_B("\U0001F44D That’s me", "send.notify"),
+                       _B("✏️ Another name", "send.open.rename")]),
+
+ "send.open.rename": _S([_i("Go ahead \U0001F447 First name is plenty.")],
+                        [_T("Dan Gichoya", "send.notify")]),
+
+ "send.notify": _S([_i("Step 1 is yours, step 2 is theirs \U0001F91D\n\nNothing to pay yet "
+                       "— we can’t price a trip until we know where it ends.\n\n"
+                       "Here’s the order of things:\n1️⃣ I message them a link "
+                       "by SMS\n2️⃣ They pick a locker, or their door\n"
+                       "3️⃣ You see the price, and only then do you pay\n\nShall I "
+                       "tell them?")],
+                    [_B("\U0001F4E3 Notify them", "send.notify.done"),
+                     _B("✏️ Change this", "send.dest")]),
+
+ "send.notify.done": _S([_s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 "
+                            "hours."),
+                         _i("Told them \U0001F389\n\n\U0001F510 Your drop code is on its way "
+                            "by SMS — never in this chat, and nobody from Pinned will "
+                            "ever ask you for it. Your half can go in the locker now.\n"
+                            "\U0001F4B0 Nothing charged. The moment they choose, the price "
+                            "appears here and you pay then.\n\nI’ll tell you the second "
+                            "they pick \U0001F49A")],
+                        end="The parcel moves before the destination exists, which is the "
+                            "whole product and the reason this branch cannot end in a "
+                            "payment. Two promises instead of a charge: your code is already "
+                            "sent, and nothing leaves your account until there is a route to "
+                            "price. <b>Confirm &amp; pay survives only where the sender chose "
+                            "the receiving locker themselves</b> — the one send branch "
+                            "with a destination to quote."),
+})
+
+# ...and the paying branch should name the destination it is charging for,
+# rather than describing it as somewhere the receiver has yet to choose.
+WA_SIM["send.confirm"]["msgs"] = [
+    _i("Both steps done \U0001F389\n\n\U0001F4E6 From Langata Road\n\U0001F3AF To Sarit, "
+       "Westlands\n\U0001F4B0 KES 180 — the figure before you pay, not after\n⏳ Free "
+       "storage for 24 countable hours. The clock pauses overnight and whenever the locker is "
+       "shut.\n\nReady?")]
+
+# The stylesheet's cache-buster is keyed to BUILD, so a CSS-only change
+# without a bump ships stale to every browser that has already loaded the
+# page. Bumping for the tray sizing fix.
+BUILD = 36

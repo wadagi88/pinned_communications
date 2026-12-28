@@ -1403,7 +1403,9 @@ SIM_JS = r"""
     note.hidden = true;
     var last = null;
     path.forEach(function (st, si) {
-      if (st.echo !== null && st.echo !== undefined) {
+      // A location share has no label to echo, but it is still something the
+      // person did and the thread has to show it.
+      if (st.kind === 'loc' || (st.echo !== null && st.echo !== undefined)) {
         body.insertAdjacentHTML('beforeend', out(st.echo, st.kind));
       }
       var n = D.nodes[st.node];
