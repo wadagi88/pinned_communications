@@ -5966,3 +5966,97 @@ WA_SIM["gp.shop.done"] = _S(
 
 for _dead in ("gp.shop.self", "gp.shop.courier"):
     del WA_SIM[_dead]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND TWENTY-ONE · 28 December — Pod everywhere, and the menu in the open
+#
+# THE NOUN, settled: a POD is the cabinet standing in the forecourt. A
+# LOCKER is one numbered door inside it. So you walk to a Pod and you open
+# locker 12. Everything naming the station reads Pod now; "locker" survives
+# only where it means a door — "locker 12", "9 lockers free", "your locker
+# code" — which is true, and keeps the word the competition taught Nairobi
+# doing honest work instead of competing with ours.
+#
+# THE MENU IS NO LONGER BEHIND A TAP. Meta's reply buttons show instantly
+# but cap at three; a list message takes ten rows but hides them behind a
+# button. Five options, both constraints — so the five are written into the
+# list message's BODY, which holds 1024 characters and is on screen the
+# second the message lands. The button below opens the same five as taps,
+# and a number typed back works too, because that is just free text.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 38
+UPDATED = "28 December 2026 · Pod everywhere, and the menu in the open"
+
+_POD = [
+    # the station
+    ("\U0001F512 Host a locker",      "\U0001F512 Host a Pod"),
+    ("\U0001F4CD Lockers near me",    "\U0001F4CD Pods near me"),
+    ("The nearest parcel lockers, with their hours", "The nearest Pods, with their hours"),
+    ("Pinned Locker · Langata Road", "Pinned Pod · Langata Road"),
+    ("ℹ️ Locker details",   "ℹ️ Pod details"),
+    ("your nearest parcel locker",    "your nearest Pod"),
+    ("Lockers in Westlands",          "Pods in Westlands"),
+    ("whenever the locker is shut",   "whenever the Pod is shut"),
+    ("\U0001F512 To a locker",        "\U0001F512 To a Pod"),
+    ("the lockers closest to you",    "the Pods closest to you"),
+    ("Your nearest lockers",          "Your nearest Pods"),
+    ("They pick a locker, or their door", "They pick a Pod, or their door"),
+    ("\U0001F512 Locker to locker, from KES 230", "\U0001F512 Pod to Pod, from KES 230"),
+    ("\U0001F501 Another locker",     "\U0001F501 Another Pod"),
+    ("on its way to a locker near you", "on its way to a Pod near you"),
+    ("\U0001F512 Wrong locker",       "\U0001F512 Wrong Pod"),
+]
+
+
+def _podify(s):
+    for _a, _b in _POD:
+        s = s.replace(_a, _b)
+    return s
+
+
+for _key, _node in WA_SIM.items():
+    for _msg in _node["msgs"]:
+        if "x" in _msg:
+            _msg["x"] = _podify(_msg["x"])
+    if _node["sheet"]:
+        _node["sheet"] = _podify(_node["sheet"])
+    for _opt in _node["opts"]:
+        _opt["x"] = _podify(_opt["x"])
+        if "d" in _opt:
+            _opt["d"] = _podify(_opt["d"])
+
+# ── the five, visible the second the message lands ──────────────────────
+WA_SIM["welcome"]["msgs"] = [
+    _i("Karibu. “Iko wapi?” ends here, with only one click.\n\nWhatever you are "
+       "sending — or waiting for — starts here. No app, no forms. Everything will "
+       "happen right here FAST & SECURE.\n\n"
+       "1️⃣ Send a parcel\n"
+       "2️⃣ Pods near me\n"
+       "3️⃣ Track my parcel\n"
+       "4️⃣ Get Pinned\n"
+       "5️⃣ Talk to a person\n\n"
+       "Tap below, or just reply with a number \U0001F447")]
+WA_SIM["welcome"]["opts"] = [
+    _LB("Let’s Get Started", "menu"),
+    _T("1", "send"), _T("2", "near"), _T("3", "track"), _T("4", "gp"), _T("5", "human")]
+
+WA_SIM["welcome"]["why"] = (
+    "<b>Meta gives three ways to put choices in a reply, and none of them shows five at "
+    "once.</b> <i>Reply buttons</i> appear instantly with nothing to tap, but cap at three. "
+    "<i>A list message</i> takes ten rows, but they sit behind a button — one tap before "
+    "anybody learns what is on offer. <i>Flows</i> are a form and open on a tap too, and a "
+    "<i>catalogue message</i> needs a commerce catalogue and still hides behind <i>View "
+    "items</i>. Carousels show cards inline but are pre-approved templates for outbound "
+    "marketing, not a reply to somebody who just messaged us."
+    "<br><br>So the five go in the list message’s <b>body</b>, which holds 1024 "
+    "characters and is on screen the moment the message arrives. The button underneath opens "
+    "the same five as taps, and a number replied back is just free text we can read. Nothing "
+    "is hidden, and nobody has to tap to find out why they are here.")
+
+# The lane shortcuts carried their own copy of the menu rows and so kept the
+# old wording after the Pod rename. Read them off the menu node instead.
+WA_SIM_LANES = [(_o["to"], _n, _o["x"])
+                for _o, _n in zip(WA_SIM["menu"]["opts"],
+                                  ["05", "06", "07", "08", "09"])]

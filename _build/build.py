@@ -1322,6 +1322,7 @@ SIM_JS = r"""
   var tray = root.querySelector('[data-tray]');
   var trail = root.querySelector('[data-trail]');
   var note = root.querySelector('[data-note]');
+  var why = root.querySelector('[data-why]');
   var field = root.querySelector('[data-field]');
   var clock = root.querySelector('[data-clock]');
   var ooh = root.querySelector('[data-ooh]');
@@ -1360,12 +1361,13 @@ SIM_JS = r"""
   }
 
   function optionBlock(node) {
-    var btns = [], rows = [], typed = [], loc = null, cta = null;
+    var btns = [], rows = [], typed = [], loc = null, cta = null, lbtn = null;
     node.opts.forEach(function (o, i) {
       if (o.k === 'row') rows.push([o, i]);
       else if (o.k === 'typed') typed.push([o, i]);
       else if (o.k === 'loc') loc = [o, i];
       else if (o.k === 'cta') cta = [o, i];
+      else if (o.k === 'lbtn') lbtn = [o, i];
       else btns.push([o, i]);
     });
     var h = '';
@@ -1382,6 +1384,11 @@ SIM_JS = r"""
         '<button type="button" class="wa-btn wa-loc" data-opt="' + loc[1] + '">' +
         esc(loc[0].x) + '</button></div>';
     }
+    if (lbtn) {
+      h += '<p class="wa-k">List message</p><div class="wa-btns">' +
+        '<button type="button" class="wa-btn wa-lbtn" data-opt="' + lbtn[1] + '">' +
+        esc(lbtn[0].x) + '<em>' + u16(lbtn[0].x) + '</em></button></div>';
+    }
     if (btns.length) {
       h += '<p class="wa-k">Reply buttons</p><div class="wa-btns">' +
         btns.map(function (b) {
@@ -1394,13 +1401,13 @@ SIM_JS = r"""
         '<button type="button" class="wa-btn wa-cta" data-opt="' + cta[1] + '">' +
         esc(cta[0].x) + '<i>' + esc(cta[0].url) + '</i></button></div>';
     }
-    if (node.lbtn) h += '';
     return { html: h, typed: typed };
   }
 
   function draw(animate) {
     body.innerHTML = '';
     note.hidden = true;
+    why.hidden = true;
     var last = null;
     path.forEach(function (st, si) {
       // A location share has no label to echo, but it is still something the
@@ -1430,6 +1437,10 @@ SIM_JS = r"""
       if (last.end) {
         note.hidden = false;
         note.querySelector('p').innerHTML = last.end;
+      }
+      if (last.why) {
+        why.hidden = false;
+        why.querySelector('p').innerHTML = last.why;
       }
     }
 
@@ -1550,6 +1561,8 @@ def simulator():
             '<button type="button" data-restart>Start over</button></div>'
             '<div class="ph-end" data-note hidden>'
             '<span class="lbl">Ends here</span><p></p></div>'
+            '<div class="ph-why" data-why hidden>'
+            '<span class="lbl">Why this screen is shaped this way</span><p></p></div>'
             '</div></div>'
             '<script type="application/json" id="sim-data">' + data + '</script>'
             '<script>' + SIM_JS + '</script>')

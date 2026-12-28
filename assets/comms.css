@@ -727,3 +727,9 @@ button.wa-row:hover{background:rgba(122,175,42,.09)}
 .ph-sim .ph-scr{height:646px}
 .ph-sim .wa-body{min-height:120px}
 .wa-tray{max-height:calc(100% - 232px)}
+
+/* a constraint note, for screens whose shape is Meta's doing rather than ours */
+.ph-why{margin-top:14px;padding:13px 15px;border:1px solid var(--line-strong);
+  border-left:3px solid var(--flow);border-radius:3px;background:var(--surface-2)}
+.ph-why p{margin:7px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.ph-why code{font-size:12px}
