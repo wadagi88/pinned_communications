@@ -2,6 +2,7 @@
 """Generate the Pinned Communications surface. Run: _build/build.sh"""
 import html
 import math
+import json
 import os
 import re
 import sys
@@ -1312,6 +1313,239 @@ def build_email_kit():
 
 # ── WhatsApp: the billboard's other end ───────────────────────────────────
 
+SIM_JS = r"""
+(function () {
+  var root = document.querySelector('[data-sim]');
+  if (!root) return;
+  var D = JSON.parse(document.getElementById('sim-data').textContent);
+  var body = root.querySelector('[data-body]');
+  var trail = root.querySelector('[data-trail]');
+  var note = root.querySelector('[data-note]');
+  var field = root.querySelector('[data-field]');
+  var clock = root.querySelector('[data-clock]');
+  var ooh = root.querySelector('[data-ooh]');
+  var path = [];
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function br(s) { return esc(s).split('\n').join('<br>'); }
+  function u16(s) { return s.length; }  // JS strings are already UTF-16
+
+  function msg(m) {
+    if (m.t === 'in')   return '<div class="wa-b in">' + br(m.x) + '</div>';
+    if (m.t === 'pin')  return '<p class="wa-k">Location message</p>' +
+        '<div class="wa-b in wa-map"><span class="wa-strip"></span>' + esc(m.x) + '</div>';
+    if (m.t === 'sms')  return '<div class="wa-sms"><span class="lbl">Leaves WhatsApp ' +
+        '&middot; SMS from PINNED</span><p>' + br(m.x) + '</p></div>';
+    if (m.t === 'human') return '<p class="wa-join">' + esc(m.x) + '</p>';
+    if (m.t === 'note') return '<p class="ph-note">' + esc(m.x) + '</p>';
+    return '';
+  }
+  function out(x, kind) {
+    if (kind === 'loc') {
+      return '<div class="wa-out"><div class="wa-b out wa-map">' +
+        '<span class="wa-strip"></span>Location shared</div>' +
+        '<span class="wa-src">shared</span></div>';
+    }
+    return '<div class="wa-out"><div class="wa-b out">' + br(x) + '</div>' +
+      '<span class="wa-src">' + (kind === 'typed' ? 'typed' : 'tapped') + '</span></div>';
+  }
+
+  function target(k) {
+    var n = D.nodes[k];
+    if (ooh.checked && n && n.ooh) return n.ooh;
+    return k;
+  }
+
+  function optionBlock(node) {
+    var btns = [], rows = [], typed = [], loc = null, cta = null;
+    node.opts.forEach(function (o, i) {
+      if (o.k === 'row') rows.push([o, i]);
+      else if (o.k === 'typed') typed.push([o, i]);
+      else if (o.k === 'loc') loc = [o, i];
+      else if (o.k === 'cta') cta = [o, i];
+      else btns.push([o, i]);
+    });
+    var h = '';
+    if (rows.length) {
+      h += '<p class="wa-k">List message</p><div class="wa-sheet">' +
+        (node.sheet ? '<p class="wa-sheet-t">' + esc(node.sheet) + '</p>' : '') +
+        rows.map(function (r) {
+          return '<button type="button" class="wa-row" data-opt="' + r[1] + '"><b>' +
+            esc(r[0].x) + '</b><i>' + esc(r[0].d) + '</i></button>';
+        }).join('') + '</div>';
+    }
+    if (loc) {
+      h += '<p class="wa-k">Location request</p><div class="wa-btns">' +
+        '<button type="button" class="wa-btn wa-loc" data-opt="' + loc[1] + '">' +
+        esc(loc[0].x) + '</button></div>';
+    }
+    if (btns.length) {
+      h += '<p class="wa-k">Reply buttons</p><div class="wa-btns">' +
+        btns.map(function (b) {
+          return '<button type="button" class="wa-btn" data-opt="' + b[1] + '">' +
+            esc(b[0].x) + '<em>' + u16(b[0].x) + '</em></button>';
+        }).join('') + '</div>';
+    }
+    if (cta) {
+      h += '<p class="wa-k">CTA URL button</p><div class="wa-btns">' +
+        '<button type="button" class="wa-btn wa-cta" data-opt="' + cta[1] + '">' +
+        esc(cta[0].x) + '<i>' + esc(cta[0].url) + '</i></button></div>';
+    }
+    if (node.lbtn) h += '';
+    return { html: h, typed: typed };
+  }
+
+  function draw(animate) {
+    body.innerHTML = '';
+    note.hidden = true;
+    var last = null;
+    path.forEach(function (st, si) {
+      if (st.echo !== null && st.echo !== undefined) {
+        body.insertAdjacentHTML('beforeend', out(st.echo, st.kind));
+      }
+      var n = D.nodes[st.node];
+      var mark = animate && si === path.length - 1;
+      n.msgs.forEach(function (m, mi) {
+        body.insertAdjacentHTML('beforeend', msg(m));
+        if (mark) {
+          var el = body.lastElementChild;
+          el.classList.add('wa-new');
+          el.style.animationDelay = (mi * 0.22) + 's';
+        }
+      });
+      last = n;
+    });
+
+    var chips = [];
+    if (last) {
+      var ob = optionBlock(last);
+      if (ob.html) body.insertAdjacentHTML('beforeend',
+        '<div class="wa-opts">' + ob.html + '</div>');
+      chips = ob.typed;
+      if (last.end) {
+        note.hidden = false;
+        note.querySelector('p').innerHTML = last.end;
+      }
+    }
+
+    field.innerHTML = chips.length
+      ? chips.map(function (c) {
+          return '<button type="button" class="sim-chip" data-opt="' + c[1] + '">' +
+            esc(c[0].x) + '</button>';
+        }).join('')
+      : 'Message';
+    field.classList.toggle('ph-chips', chips.length > 0);
+
+    trail.innerHTML = path.map(function (st) {
+      return '<li><code>' + esc(st.node) + '</code></li>';
+    }).join('');
+
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function go(key, echo, kind) {
+    path.push({ node: target(key), echo: echo, kind: kind });
+    draw(true);
+  }
+
+  function start(entryIdx) {
+    var ent = D.entries[entryIdx];
+    path = [{ node: 'welcome', echo: ent.x, kind: 'typed' }];
+    draw(true);
+  }
+
+  root.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-opt],[data-entry],[data-jump],[data-back],[data-restart]');
+    if (!t) return;
+    if (t.hasAttribute('data-entry')) return start(+t.getAttribute('data-entry'));
+    if (t.hasAttribute('data-jump')) {
+      var k = t.getAttribute('data-jump');
+      var row = (D.nodes.menu.opts.filter(function (o) { return o.to === k; })[0] || {}).x;
+      path = [{ node: 'welcome', echo: 'Hi', kind: 'typed' },
+              { node: 'menu', echo: "Let’s Get Started", kind: 'tapped' }];
+      return go(k, row || k, 'tapped');
+    }
+    if (t.hasAttribute('data-back')) {
+      if (path.length > 1) path.pop();
+      return draw(false);
+    }
+    if (t.hasAttribute('data-restart')) return start(0);
+
+    var node = D.nodes[path[path.length - 1].node];
+    var o = node.opts[+t.getAttribute('data-opt')];
+    if (!o) return;
+    if (o.k === 'loc') return go(o.to, null, 'loc');
+    if (o.k === 'cta') return go(o.to, o.x, 'tapped');
+    go(o.to, o.x, o.k === 'typed' ? 'typed' : 'tapped');
+  });
+
+  ooh.addEventListener('change', function () {
+    clock.textContent = ooh.checked ? '21:40' : '09:41';
+    start(0);
+  });
+
+  start(0);
+})();
+"""
+
+def simulator():
+    """One handset, driven by WA_SIM. Nothing is on screen until it is asked
+    for, which is the whole point: a gallery shows you screens, a walk shows
+    you the journey."""
+    data = json.dumps({
+        "nodes": D.WA_SIM,
+        "entries": [{"cap": t["cap"],
+                     "x": next(m["x"] for m in t["msgs"] if m["t"] in ("out", "typed"))}
+                    for t in D.WA_ENTRY["threads"]],
+        "lanes": [{"key": k, "n": n, "row": r} for k, n, r in D.WA_SIM_LANES],
+    }, ensure_ascii=False)
+
+    entries = "".join(
+        '<button type="button" class="sim-pick" data-entry="' + str(i) + '">'
+        + e(t["cap"].split("· ")[1]) + "</button>"
+        for i, t in enumerate(D.WA_ENTRY["threads"]))
+    jump = "".join(
+        '<button type="button" class="sim-jump" data-jump="' + k + '">' + e(r) + "</button>"
+        for k, n, r in D.WA_SIM_LANES)
+
+    return ('<div class="sim" data-sim>'
+            '<div class="ph ph-sim">'
+            '<div class="ph-dev"><div class="ph-scr">'
+            '<div class="ph-bar"><span data-clock>09:41</span>'
+            '<span class="ph-sig"><i></i><i></i><i></i><b></b></span></div>'
+            '<div class="wa-hd">'
+            '<svg class="wa-back" viewBox="0 0 16 16" aria-hidden="true">'
+            '<path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+            '</svg><span class="wa-av">P</span>'
+            '<span class="wa-who"><b>Pinned Flow</b><i>online</i></span>'
+            '<span class="wa-icons" aria-hidden="true"><i></i><i></i><i></i></span></div>'
+            '<div class="wa-body" data-body></div>'
+            '<div class="ph-input" data-input>'
+            '<span class="ph-plus">+</span>'
+            '<span class="ph-field" data-field>Message</span>'
+            '<span class="ph-mic"></span></div>'
+            '</div></div></div>'
+            '<div class="sim-side">'
+            '<p class="lbl">Arrive as</p>'
+            '<div class="sim-picks">' + entries + '</div>'
+            '<p class="lbl">Or open a lane directly</p>'
+            '<div class="sim-picks sim-lanes">' + jump + '</div>'
+            '<label class="sim-ooh"><input type="checkbox" data-ooh>'
+            '<span>It is 21:40 &mdash; out of hours</span></label>'
+            '<p class="lbl">Where you have been</p>'
+            '<ol class="sim-trail" data-trail></ol>'
+            '<div class="sim-acts">'
+            '<button type="button" data-back>&larr; Back</button>'
+            '<button type="button" data-restart>Start over</button></div>'
+            '<div class="ph-end" data-note hidden>'
+            '<span class="lbl">Ends here</span><p></p></div>'
+            '</div></div>'
+            '<script type="application/json" id="sim-data">' + data + '</script>'
+            '<script>' + SIM_JS + '</script>')
+
+
 WA_KIND = {"btn": "Reply buttons", "list": "List message", "loc": "Location request",
            "cta": "CTA URL button", "pin": "Location message",
            "sms": "Leaves WhatsApp", "human": "Agent takes over"}
@@ -1445,7 +1679,20 @@ def build_whatsapp():
                         % (e(lab), u16(lab), e(use), why)
                         for lab, use, why in D.WA_BUTTONS)))
 
-    body += section("03", "The four beats",
+
+    body += section("03", "Walk the whole thread",
+                    "Every screen below this point is behind a tap. Pick how you arrived, "
+                    "then go \u2014 buttons, list rows, a location share and typing all "
+                    "work, and nothing is shown until you ask for it. "
+                    "<b>%d screens, %d ways out of them, %d places it can end.</b> "
+                    "The flat gallery is gone: this is generated from the same graph the "
+                    "build checks, so the walkthrough and the spec cannot disagree."
+                    % (len(D.WA_SIM),
+                       sum(len(n["opts"]) for n in D.WA_SIM.values()),
+                       sum(1 for n in D.WA_SIM.values() if n["end"])),
+                    simulator())
+
+    body += section("04", "The four beats",
                     "Every branch opens the same way, so that by the third parcel somebody is "
                     "answering before they are asked. This is the shape \u2014 and it is why "
                     "the thread teaches the system instead of merely operating it.",
@@ -1467,7 +1714,7 @@ def build_whatsapp():
 
     rows = "".join('<span class="wa-row"><b>%s</b><i>%s</i></span>' % (e(a), e(d))
                    for a, d in D.WA_MENU["rows"])
-    body += section("04", "The menu", None, """
+    body += section("05", "The menu", None, """
 <div class="wa-split">
   <div class="ph ph-plain">
     <div class="ph-dev"><div class="ph-scr">
@@ -1500,14 +1747,19 @@ def build_whatsapp():
              max(u16(a) for a, _ in D.WA_MENU["rows"]),
              max(u16(d) for _, d in D.WA_MENU["rows"]), len(D.WA_MENU["rows"])))
 
-    for f in D.WA_FLOWS:
-        body += section(f["n"], f["row"],
-                        "%s <b>%d paths, every one of them terminal.</b>"
-                        % (f["lede"], len(f["threads"])),
-                        '<div class="wa-set">%s</div>'
-                        % "".join(wa_thread(t) for t in f["threads"]))
 
-    body += section("10", "What this thread never does",
+    body += section("06", "Where every path ends",
+                    "Twenty-four terminal states, each one a decision about where the "
+                    "automation stops. Reach any of them in the simulator above and the same "
+                    "note appears beside the handset.",
+                    '<div class="scroller"><table><thead><tr><th>Ends at</th>'
+                    '<th>Why it stops there</th></tr></thead><tbody>'
+                    + "".join('<tr><td><code>%s</code></td><td>%s</td></tr>' % (k, n["end"])
+                              for k, n in D.WA_SIM.items() if n["end"])
+                    + '</tbody></table></div>')
+
+
+    body += section("07", "What this thread never does",
                     "Every one of these is a line somebody will be tempted to cross because it "
                     "would be helpful. Each of them is the reason a fake Pinned thread fails.",
                     '<div class="grid g2">%s</div>' % "".join(
@@ -1518,7 +1770,7 @@ def build_whatsapp():
     types = "".join(
         "<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(a), e(b), c)
         for a, b, c in D.WA_TYPES)
-    body += section("11", "Before any of it works",
+    body += section("08", "Before any of it works",
                     "The message types are Meta\u2019s and cost nothing to design against. The "
                     "four lines under the table are the ones that cost money or time, and all "
                     "four are decisions rather than tasks.", """

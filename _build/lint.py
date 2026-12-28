@@ -108,61 +108,58 @@ for _t, _d in D.WA_MENU["rows"]:
     wa_lim("menu", _t, 24, "row title")
     wa_lim("menu", _d, 72, "row description")
 
-for _f in D.WA_FLOWS:
-    for _th in _f["threads"]:
-        where = "%s/%s" % (_f["key"], _th["cap"].split(" ")[0])
-        if not any(m["t"] == "end" for m in _th["msgs"]):
-            fails.append("WhatsApp %s has no terminal state" % where)
-        for m in _th["msgs"]:
-            if m["t"] == "btn":
-                if len(m["x"]) > 3:
-                    fails.append("WhatsApp %s offers %d reply buttons (max 3)"
-                                 % (where, len(m["x"])))
-                for _b in m["x"]:
-                    wa_lim(where, _b, 20, "reply button")
-            elif m["t"] == "list":
-                if len(m["rows"]) > 10:
-                    fails.append("WhatsApp %s list has %d rows (max 10)"
-                                 % (where, len(m["rows"])))
-                for _t2, _d2 in m["rows"]:
-                    wa_lim(where, _t2, 24, "row title")
-                    wa_lim(where, _d2, 72, "row description")
-            elif m["t"] == "in":
-                wa_lim(where, m["x"], 1024, "body")
-            elif m["t"] == "sms" and segments(len(fill(m["x"]))) > 2:
-                fails.append("WhatsApp %s hands off an SMS of %d segments"
-                             % (where, segments(len(fill(m["x"])))))
 
-# ── no option drawn and left unanswered ───────────────────────────────────
-# A reply button with nothing behind it is a promise, and whoever builds this
-# would have to invent the other half. Either the option is pressed somewhere
-# in its flow, or an end card says in words where it goes.
-for _f in D.WA_FLOWS:
-    offered, pressed, prose = set(), set(), []
-    for _th in _f["threads"]:
-        for m in _th["msgs"]:
-            if m["t"] == "btn":
-                offered.update(m["x"])
-            elif m["t"] == "list":
-                offered.update(t for t, _ in m["rows"])
-            elif m["t"] == "out":
-                pressed.add(m["x"])
-            elif m["t"] in ("end", "note"):
-                prose.append(m["x"].lower())
-    blob = " ".join(prose)
-    for _opt in sorted(offered - pressed):
-        # The emoji is the label's decoration, not its name: prose that says
-        # "Adams Arcade" has answered "\U0001F512 Adams Arcade".
-        _bare = _opt.lstrip("".join(c for c in _opt if not c.isalnum())).strip().lower()
-        if _opt.lower() not in blob and _bare and _bare not in blob:
-            warns.append("WhatsApp %s offers %r and never answers it"
-                         % (_f["key"], _opt))
+# ── the graph ────────────────────────────────────────────────────────────
+# WA_SIM is the single source for the walkthrough AND the spec, so these are
+# the checks that keep a screen somebody can reach from drifting out of spec.
+_CAP = {"btn": 20, "lbtn": 20, "cta": 20, "row": 24}
+
+for _k, _n in D.WA_SIM.items():
+    for _m in _n["msgs"]:
+        if _m["t"] == "in":
+            wa_lim(_k, _m["x"], 1024, "body")
+        if _m["t"] == "sms" and segments(len(_m["x"])) > 2:
+            fails.append("WhatsApp %s SMS handoff is %d segments (max 2)"
+                         % (_k, segments(len(_m["x"]))))
+    if _n["sheet"]:
+        wa_lim(_k, _n["sheet"], 24, "sheet title")
+    _rows = [o for o in _n["opts"] if o["k"] == "row"]
+    _btns = [o for o in _n["opts"] if o["k"] == "btn"]
+    if len(_rows) > 10:
+        fails.append("WhatsApp %s offers %d list rows (max 10)" % (_k, len(_rows)))
+    if len(_btns) > 3:
+        fails.append("WhatsApp %s offers %d reply buttons (max 3)" % (_k, len(_btns)))
+    for _o in _n["opts"]:
+        if _o["k"] in _CAP:
+            wa_lim(_k, _o["x"], _CAP[_o["k"]], _o["k"])
+        if _o["k"] == "row":
+            wa_lim(_k, _o["d"], 72, "row description")
+    # A node with nowhere to go and nothing to say about stopping is a hole
+    # the walkthrough falls into.
+    if not _n["opts"] and not _n["end"]:
+        fails.append("WhatsApp %s has no options and no terminal note" % _k)
+
+# Unreachable nodes are screens nobody can get to: dead copy that still reads
+# as shipped. Walk the graph from the welcome and see what is left over.
+_seen, _queue = {"welcome"}, ["welcome"]
+while _queue:
+    _node = D.WA_SIM[_queue.pop()]
+    for _to in [_o["to"] for _o in _node["opts"]] + \
+               ([_node["ooh"]] if _node.get("ooh") else []):
+        if _to not in _seen:
+            _seen.add(_to)
+            _queue.append(_to)
+for _k in sorted(set(D.WA_SIM) - _seen):
+    warns.append("WhatsApp node %r is unreachable from the welcome" % _k)
+
+_terminals = sum(1 for _n in D.WA_SIM.values() if _n["end"])
 
 for w in warns:
     print("  warn  %s" % w)
 for f in fails:
     print("  FAIL  %s" % f)
-print("lint: %d pages, %d touchpoints, %d WhatsApp paths, %d warnings, %d failures"
+print("lint: %d pages, %d touchpoints, %d WhatsApp nodes / %d endings, "
+      "%d warnings, %d failures"
       % (len(pages), len(D.TOUCHPOINTS),
-         sum(len(f["threads"]) for f in D.WA_FLOWS), len(warns), len(fails)))
+         len(D.WA_SIM), _terminals, len(warns), len(fails)))
 sys.exit(1 if fails else 0)

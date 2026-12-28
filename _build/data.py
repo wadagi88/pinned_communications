@@ -5185,3 +5185,533 @@ WA_RULES = WA_RULES[:5] + [
      "<i>Price first</i>, the copy says so in the same breath rather than leaving three "
      "options that answer two different questions."),
 ] + WA_RULES[5:]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ROUND SIXTEEN · 28 December — one graph, walkable
+#
+# The gallery was 35 screens laid out flat, which is a reference, not an
+# experience. From here the thread is a GRAPH: nodes hold what Pinned says,
+# edges are what the person taps or types. The page walks it one tap at a
+# time, and the flat gallery is generated from the same graph — so the
+# walkthrough and the documentation cannot drift apart.
+#
+# Copy fixes in the founder's own words:
+#   · Step 1 now says what the two choices actually are, in full.
+#   · Buttons: nearest locker / collect from me / see the price.
+#   · No invented ETA. "We're finding the nearest runner to you."
+#   · Destination asks for the AREA first, but only on the branch that needs
+#     it — to-a-door and not-sure-yet get the address from the receiver, so
+#     asking the sender would be asking for something we throw away.
+#   · Rider → runner throughout. It is the word Pinned uses everywhere else.
+#   · pinnedflow.net → pinnedflow.app on the consumer links.
+#
+# And two things the founder asked about, answered in the flow rather than
+# in a footnote: the sender's number is already known (they are messaging
+# from it — nothing to verify), and the name is the WhatsApp profile name,
+# which is self-set, so it is shown back once and can be corrected.
+# ═══════════════════════════════════════════════════════════════════════════
+
+BUILD = 32
+UPDATED = "28 December 2026 · one graph, walkable"
+
+
+def _B(x, to):            return dict(k="btn", x=x, to=to)
+def _R(x, d, to):         return dict(k="row", x=x, d=d, to=to)
+def _L(x, to):            return dict(k="loc", x=x, to=to)
+def _C(x, url, to):       return dict(k="cta", x=x, url=url, to=to)
+def _LB(x, to):           return dict(k="lbtn", x=x, to=to)
+def _T(x, to):            return dict(k="typed", x=x, to=to)
+
+
+def _S(msgs, opts=(), sheet=None, end=None):
+    """One node. msgs are Pinned's; opts are the person's way out of it."""
+    return dict(msgs=list(msgs), opts=list(opts), sheet=sheet, end=end)
+
+
+_SEND_URL = "pinnedflow.app/sendparcel"
+
+WA_SIM = {
+
+ # ── the way in ────────────────────────────────────────────────────────
+ "welcome": _S([_i(_WELCOME)], [_LB("Let’s Get Started", "menu")]),
+
+ "menu": _S([], sheet=WA_MENU["title"], opts=[
+     _R("\U0001F4E6 Send a parcel", "Two steps and it’s moving. Price before you pay.",
+        "send"),
+     _R("\U0001F4CD Lockers near me", "The nearest parcel lockers, with their hours", "near"),
+     _R("\U0001F50E Track my parcel", "Sent by you, or coming to you — find it here",
+        "track"),
+     _R("\U0001F91D Get Pinned", "For e-commerce, SACCOs, couriers and Pod hosts", "gp"),
+     _R("\U0001F4AC Talk to a person", "A real human, Mon–Sat 8am–8pm", "human")]),
+
+ # ── 05 · send a parcel ────────────────────────────────────────────────
+ "send": _S([_i("Great choice \U0001F44F\n\nThis only takes 2 steps:\n"
+                "1️⃣ Choose between a runner collecting from you, or dropping it at "
+                "your nearest parcel locker\n"
+                "2️⃣ Enter the receiver’s destination — where it ends up\n\n"
+                "Step 1 \U0001F447 (Let’s get it moving.)")],
+            [_B("\U0001F512 Nearest locker", "send.drop"),
+             _B("\U0001F6F5 Collect from me", "send.runner"),
+             _B("\U0001F4B0 See the price", "send.price")]),
+
+ "send.drop": _S([_i("Step 1 of 2 \U0001F4CD\n\nShare your location and I’ll show you the "
+                     "lockers closest to you. One tap — nothing to type.")],
+                 [_L("\U0001F4CD Send location", "send.drop.list")]),
+
+ "send.drop.list": _S([], sheet="Your nearest lockers", opts=[
+     _R("\U0001F512 Langata Road", "1.2 km · open 24h · 9 lockers free", "send.dest"),
+     _R("\U0001F512 Adams Arcade", "2.4 km · 7am–9pm · 4 lockers free",
+        "send.dest"),
+     _R("\U0001F512 Ngong Road", "3.1 km · open 24h · 12 lockers free", "send.dest")]),
+
+ "send.runner": _S([_i("Even easier \U0001F44C Same 2 steps — we just come to you.\n\n"
+                       "Step 1 of 2 \U0001F4CD Where should the runner find you?")],
+                   [_L("\U0001F4CD Send location", "send.runner.found")]),
+
+ "send.runner.found": _S([_i("Got you ✅ We’re finding the nearest runner to you. "
+                             "You’ll get his name and plate by SMS before he arrives.\n\n"
+                             "Step 2 of 2 \U0001F3AF Where is it going?")],
+                         [_B("\U0001F512 To a locker", "send.area"),
+                          _B("\U0001F6AA To their door", "send.door"),
+                          _B("\U0001F914 Not sure yet", "send.unsure")]),
+
+ "send.dest": _S([_i("Langata Road ✅ That’s step 1 done.\n\n"
+                     "Step 2 of 2 \U0001F3AF Where is it going?")],
+                 [_B("\U0001F512 To a locker", "send.area"),
+                  _B("\U0001F6AA To their door", "send.door"),
+                  _B("\U0001F914 Not sure yet", "send.unsure")]),
+
+ "send.area": _S([_i("Good \U0001F44C Which area is it going to?\n\nType it — Westlands, "
+                     "Ruiru, Kitengela — or share the spot if you’re standing "
+                     "there \U0001F4CD")],
+                 [_T("Westlands", "send.area.list"),
+                  _L("\U0001F4CD Send location", "send.area.list")]),
+
+ "send.area.list": _S([_i("Three in Westlands \U0001F4CD")], sheet="Lockers in Westlands",
+                      opts=[
+     _R("\U0001F512 Sarit", "Open 24h · S, M and L", "send.name"),
+     _R("\U0001F512 Westgate", "8am–10pm · S and M", "send.name"),
+     _R("\U0001F512 Mpaka Road", "Open 24h · S, M and L", "send.name")]),
+
+ "send.door": _S([_i("Smart one — you don’t need their address \U0001F60C\n\nJust "
+                     "send me the receiver’s number. They choose the exact spot "
+                     "themselves, and that’s your job finished.")],
+                 [_T("0722 000 111", "send.name")]),
+
+ "send.unsure": _S([_i("No problem at all \U0001F60C This is the normal case here.\n\nSend me "
+                       "the receiver’s number and we’ll ask them. Your parcel can "
+                       "start moving before anybody knows where it ends up.")],
+                   [_T("0722 000 111", "send.name")]),
+
+ "send.name": _S([_i("Almost there \U0001F64C\n\nI already have your number — you’re "
+                     "messaging me from it, so there is nothing to verify.\n\nWhatsApp tells me "
+                     "you go by *Daniel*. Is that the name the receiver should see?")],
+                 [_B("\U0001F44D That’s me", "send.confirm"),
+                  _B("✏️ Another name", "send.rename")]),
+
+ "send.rename": _S([_i("Go ahead \U0001F447 First name is plenty.")],
+                   [_T("Dan Gichoya", "send.confirm")]),
+
+ "send.confirm": _S([_i("Both steps done \U0001F389\n\n\U0001F4E6 From Langata Road\n"
+                        "\U0001F3AF To wherever the receiver chooses\n"
+                        "\U0001F4B0 KES 180 — the figure before you pay, not after\n"
+                        "⏳ Free storage for 24 countable hours. The clock pauses "
+                        "overnight and whenever the locker is shut.\n\nReady?")],
+                    [_B("✅ Confirm & pay", "send.done"),
+                     _B("✏️ Change this", "send.dest"),
+                     _C("See full details", _SEND_URL, "send.done")]),
+
+ "send.done": _S([_n("M-Pesa STK push to the same number. No form and no browser — which "
+                     "is what the welcome promised, and the reason the confirm is a button in "
+                     "the thread rather than a link out of it."),
+                  _s("PINNED: Locker 12 at Langata Road. Code 4471. Drop within 3 hours."),
+                  _i("Done! \U0001F389 Peace of mind starts here.\n\n\U0001F510 Your locker "
+                     "code is on its way by SMS — never in this chat, and nobody from "
+                     "Pinned will ever ask you for it.\n\nI’ll message you the moment it "
+                     "moves. Next time this is 3 taps — I remember your lockers "
+                     "\U0001F49A")],
+                 end="The four closing beats in one message: celebrate, say where the code "
+                     "went, say what happens next, plant the next parcel. The last line is the "
+                     "only sentence in the whole flow about the <i>second</i> parcel."),
+
+ "send.price": _S([_i("Of course \U0001F44C Nobody should guess.\n\n1 step: tell me the two "
+                      "areas — Kilimani to Ruiru, for instance.")],
+                  [_T("Kilimani to Ruiru", "send.price.quote")]),
+
+ "send.price.quote": _S([_i("Kilimani → Ruiru \U0001F4CD\n\n\U0001F512 Locker to locker, "
+                            "from KES 230\n\U0001F6F5 Runner either end, from KES 390\n\nSize "
+                            "decides the rest, and you’ll see the final figure before you "
+                            "pay a shilling. Shall we?")],
+                        [_B("\U0001F512 Nearest locker", "send.drop"),
+                         _B("\U0001F6F5 Collect from me", "send.runner"),
+                         _B("\U0001F504 Another route", "send.price")],
+                        end="A price with no way to act on it is a dead end dressed as an "
+                            "answer, so every exit here re-enters the flow at step 1."),
+}
+
+
+WA_SIM.update({
+
+ # ── 06 · lockers near me ──────────────────────────────────────────────
+ "near": _S([_i("Easy one \U0001F44C Just 1 step.\n\nShare your location and I’ll show "
+                "you what’s closest. No address needed.")],
+            [_L("\U0001F4CD Send location", "near.list")]),
+
+ "near.list": _S([_i("Here you go \U0001F4CD\n\n\U0001F512 Langata Road — 1.2 km, open "
+                     "24h\n\U0001F512 Adams Arcade — 2.4 km, 7am–9pm\n\U0001F512 "
+                     "Ngong Road — 3.1 km, open 24h\n\nAll three take small, medium and "
+                     "large parcels."),
+                  _pin("Pinned Locker · Langata Road")],
+                 [_B("\U0001F4E6 Send from here", "send.dest"),
+                  _B("ℹ️ Locker details", "near.detail"),
+                  _B("\U0001F504 Show three more", "near.more")]),
+
+ "near.detail": _S([_i("\U0001F512 Langata Road\n\n\U0001F550 Open 24 hours\n\U0001F4E6 31 "
+                       "lockers — S, M and L\n\U0001F4B3 M-Pesa and card\n\U0001F4CD "
+                       "Inside the forecourt, left of the ATM\n\nAnything else?")],
+                   [_B("\U0001F9ED Directions", "near.dir"),
+                    _B("\U0001F4E6 Send from here", "send.dest"),
+                    _B("\U0001F519 Back to the list", "near.list")]),
+
+ "near.dir": _S([_pin("Pinned Locker · Langata Road"),
+                 _i("There you are \U0001F9ED Any free locker will do — no counter, no "
+                    "queue, nobody to ask.")],
+                end="A pin, not a paragraph, and a last line that removes the unasked "
+                    "question: do I need to speak to somebody?"),
+
+ "near.more": _S([_i("Casting wider \U0001F50D\n\n\U0001F512 Yaya — 4.0 km, 7am–9pm\n"
+                     "\U0001F512 Prestige — 4.6 km, open 24h\n\U0001F512 Junction — "
+                     "5.2 km, 8am–10pm\n\nThat’s everything within 6 km.")],
+                 [_B("\U0001F4E6 Send from here", "send.dest"),
+                  _B("ℹ️ Locker details", "near.detail"),
+                  _B("\U0001F3E0 Start again", "menu")],
+                 end="Two pages and it stops, with a line that says so. A third page would be "
+                     "a list, and a list is what the website is for."),
+
+ # ── 07 · track my parcel ──────────────────────────────────────────────
+ "track": _S([_i("Let’s find it \U0001F50E\n\n1 step: send me the parcel number. It looks "
+                 "like PF-4K2M9 and it’s on your SMS from PINNED.\n\nNo number? Tap "
+                 "below \U0001F447")],
+             [_T("PF-4K2M9", "track.moving"), _T("PF-7T1C4", "track.waiting"),
+              _T("PF-99999", "track.none"),
+              _B("\U0001F937 I have no number", "track.nonum"),
+              _B("\U0001F4E9 Only an SMS", "track.fwd")]),
+
+ "track.moving": _S([_i("Found it ✅\n\n\U0001F4E6 PF-4K2M9 left Langata Road at 14:02\n"
+                        "\U0001F6F5 With a runner now\n\U0001F3AF Due at Westlands by 16:30\n\n"
+                        "Want me to tell you when it lands?")],
+                    [_B("\U0001F514 Alert me", "track.alert"),
+                     _B("⚠️ Report a problem", "track.problem")]),
+
+ "track.alert": _S([_i("Done \U0001F44D One message when it’s in the locker, and nothing "
+                       "in between. Go and do something else \U0001F60C")],
+                   end="One promise, specific, and kept. <i>Nothing in between</i> is the part "
+                       "that earns the next opt-in — it says what we will NOT send."),
+
+ "track.problem": _S([_i("I’m sorry about that \U0001F64F Let’s sort it.\n\nWhich is "
+                         "it?")],
+                     [_B("\U0001F550 It is late", "track.late"),
+                      _B("\U0001F512 Wrong locker", "track.late"),
+                      _B("\U0001F4AC Talk to a person", "human")]),
+
+ "track.late": _S([_i("You’re right — PF-4K2M9 is 40 minutes past its window. "
+                      "I’ve flagged it and a person is looking at it now. You don’t "
+                      "need to do anything."),
+                   _h("Grace joined the chat")],
+                  end="A complaint is never left with the automation. Apologise, confirm the "
+                      "fact in their favour, flag it, hand over — in one message, because "
+                      "three would read as a stall. No emoji in this one."),
+
+ "track.waiting": _S([_i("It’s already there \U0001F389\n\n\U0001F512 Locker 12 at Ngong "
+                         "Road\n⏰ Collect by 7pm tomorrow, then it moves to paid storage\n"
+                         "\n\U0001F510 Your collection code came by SMS from PINNED. It never "
+                         "appears here, and nobody from Pinned will ask you for it.")],
+                     [_B("\U0001F9ED Directions", "near.dir"),
+                      _B("⏰ I cannot make it", "track.cant"),
+                      _B("\U0001F464 Someone else", "track.hand")]),
+
+ "track.hand": _S([_i("Easy \U0001F44C Send me their number. They get their own code, and "
+                      "yours stops working the second theirs is issued.")],
+                  [_T("0733 222 444", "track.hand.done")]),
+
+ "track.hand.done": _S([_s("PINNED: Brian can collect PF-7T1C4 at Ngong Road, locker 12, until "
+                           "7pm tomorrow. Code 8820."),
+                        _i("Handed over ✅ Brian has it, you’re free.\n\nYou’ll "
+                           "both get an SMS when it’s out of the locker \U0001F49A")],
+                       end="One live code at a time, said as a benefit rather than a "
+                           "restriction — which is also the honest reason to hand it over "
+                           "here instead of forwarding the original SMS."),
+
+ "track.cant": _S([_i("Happens to everyone \U0001F60C Three ways out — pick one:")],
+                  [_B("⏳ Hold it longer", "track.hold"),
+                   _B("\U0001F501 Another locker", "track.move"),
+                   _B("\U0001F6F5 Bring it to me", "track.bring")]),
+
+ "track.hold": _S([_i("Held to 7pm Saturday ✅\n\n\U0001F4B0 After the free 24 countable "
+                      "hours it’s KES 50 a day, added to collection\n⏳ The clock "
+                      "pauses overnight and whenever the locker is shut — so a Sunday "
+                      "costs you nothing")],
+                  end="Paid storage is quoted before it is incurred, every time. The pause "
+                      "rule is what makes the number sound fair instead of punitive."),
+
+ "track.move": _S([], sheet="Move it to", opts=[
+     _R("\U0001F512 Westlands", "Sarit · 24h · KES 120", "track.move.done"),
+     _R("\U0001F512 Kilimani", "Yaya · 7am–9pm · KES 120", "track.move.done"),
+     _R("\U0001F512 CBD", "Kenyatta Avenue · 24h · KES 150", "track.move.done")]),
+
+ "track.move.done": _S([_i("On the move ✅\n\n\U0001F512 Westlands tonight\n\U0001F4B0 KES "
+                           "120, added to collection\n⏰ New deadline 7pm Thursday\n\nYour "
+                           "new code arrives by SMS when it lands \U0001F510")],
+                       end="The old code dies when the runner lifts the parcel, not when the "
+                           "new one is sent — so the message promises the new code on "
+                           "arrival, not now."),
+
+ "track.bring": _S([_i("We can do that \U0001F6F5 1 step: where to?")],
+                   [_L("\U0001F4CD Send location", "track.bring.quote")]),
+
+ "track.bring.quote": _S([_i("Got you ✅\n\n\U0001F6F5 Ngong Road → you, within the "
+                             "hour\n\U0001F4B0 KES 290, paid on handover\n\nOne tap and "
+                             "he’s moving \U0001F447")],
+                         [_B("✅ Confirm & pay", "track.bring.done")]),
+
+ "track.bring.done": _S([_i("He’s on his way \U0001F389 Name and plate by SMS before he "
+                            "knocks.")],
+                        end="The one place on this page a receiver spends money, and entirely "
+                            "their own choice. Everything else here is free to them."),
+
+ "track.nonum": _S([_i("No problem \U0001F60C We’ll find it another way.\n\n2 steps:\n"
+                       "1️⃣ The number the sender has for you\n2️⃣ A quick "
+                       "code so I know it’s really you\n\nLet’s go!")],
+                   [_T("0722 000 111", "track.nonum.code")]),
+
+ "track.nonum.code": _S([_s("PINNED: 5512 confirms it is you. We never ask for this by phone."),
+                         _i("Step 2 of 2 \U0001F510 Read me those four digits.")],
+                        [_T("5512", "track.nonum.found")]),
+
+ "track.nonum.found": _S([_i("Thank you ✅ It’s you.\n\n\U0001F4E6 One parcel for that "
+                             "number — PF-7T1C4\n\U0001F512 Locker 12 at Ngong Road\n"
+                             "⏰ Collect by 7pm tomorrow")],
+                         [_B("\U0001F9ED Directions", "near.dir"),
+                          _B("⏰ I cannot make it", "track.cant")],
+                         end="A WhatsApp number proves nothing on its own, so nothing leaves "
+                             "the thread until a code has gone to the number ON THE PARCEL and "
+                             "come back. Note the asymmetry with sending: a sender is never "
+                             "verified, because they are messaging from their own number and "
+                             "claiming nothing. A receiver with no parcel number is claiming "
+                             "somebody else’s parcel until proven otherwise."),
+
+ "track.fwd": _S([_i("That’s plenty \U0001F44C Forward it to me and I’ll read the "
+                     "number out of it.")],
+                 [_T("PINNED: PF-7T1C4 is on its way to a locker near you.", "track.waiting")]),
+
+ "track.none": _S([_i("Hmm, nothing on that one \U0001F914\n\nThe number on your SMS from "
+                      "PINNED starts PF- and has five characters after it. Shall we try again, "
+                      "or would you rather a person looked?")],
+                  [_T("PF-8888", "track.none2"),
+                   _B("\U0001F4AC Talk to a person", "human")]),
+
+ "track.none2": _S([_i("Still nothing \U0001F615 I’ll stop guessing — somebody will "
+                       "look this up properly."),
+                    _h("Daniel joined the chat")],
+                   end="Two misses and it hands over. A third prompt is the point at which a "
+                       "thread starts to feel like a machine arguing with you. It never "
+                       "searches by the WhatsApp number to be helpful: wrong number in, "
+                       "nothing out."),
+})
+
+
+WA_SIM.update({
+
+ # ── 08 · get pinned ───────────────────────────────────────────────────
+ "gp": _S([_i("Karibu to the other side of Pinned \U0001F91D\n\n1 step: tell me which one you "
+              "are, and I’ll show you exactly how it works for you. Let’s go!")],
+          [_B("\U0001F69A Courier or SACCO", "gp.courier"),
+           _B("\U0001F6CD️ Shop or seller", "gp.shop"),
+           _B("\U0001F512 Host a locker", "gp.host")]),
+
+ "gp.courier": _S([_i("The shelf problem \U0001F440 We know it well.\n\nHow many parcels sit "
+                      "on yours on an average night?")],
+                  [_B("\U0001F4C9 Under 20", "gp.courier.vol"),
+                   _B("\U0001F4C8 20 to 100", "gp.courier.vol"),
+                   _B("\U0001F680 Over 100", "gp.courier.big")]),
+
+ "gp.courier.vol": _S([_i("That’s up to 100 notifications a night we’d send on your "
+                          "behalf — each one naming you \U0001F4E3\n\n✅ You keep the "
+                          "customer\n✅ You keep the brand\n✅ We make sure the parcel "
+                          "leaves the shelf\n\nHave a look \U0001F447")],
+                      [_C("See how it works", "pinnedflow.net/handover", "gp.courier.after")]),
+
+ "gp.courier.after": _S([], [_B("\U0001F4DE Call me", "gp.call"),
+                             _B("\U0001F4D6 Let me read", "gp.read")]),
+
+ "gp.call": _S([_i("Of course \U0001F44D Name, and the best time?")],
+               [_T("Joseph, after 4pm", "gp.call.done")]),
+
+ "gp.call.done": _S([_i("Noted, Joseph ✅ Somebody calls this number after 4pm, Mon to "
+                        "Sat. Nothing else needed from you.")],
+                    end="Logged against the number with no form, because a form here would "
+                        "undo the point of the channel. <code>pinnedflow.net/handover</code> "
+                        "is the one link left on .net — it is a live T.LY slug built for "
+                        "courier attribution, so moving it would break the tracking it exists "
+                        "for. Every consumer link is now .app."),
+
+ "gp.read": _S([_i("Take your time \U0001F60C The link stays in this thread, and nothing "
+                   "happens on your side until you come back.")],
+               end="No follow-up, no drip, no template two days later. Anything after 24 hours "
+                   "needs Meta’s approval and their opt-in, and we have neither — so "
+                   "the copy does not imply one is coming."),
+
+ "gp.courier.big": _S([_i("Now we’re talking \U0001F680\n\nAt that volume this stops "
+                          "being self-serve. You get a named contact, a monthly settlement and "
+                          "a board of your own.\n\nWhat’s the business called?")],
+                      [_T("Rift Valley Shuttle", "gp.big.done")]),
+
+ "gp.big.done": _S([_i("Noted ✅ Somebody calls this number about Rift Valley Shuttle, Mon "
+                       "to Sat. Karibu \U0001F91D")],
+                   end="Over a hundred leaves the thread for a person. The celebration beat "
+                       "does real work here — it is the only signal a large operator gets "
+                       "that they have been recognised as one."),
+
+ "gp.shop": _S([_i("The address chase \U0001F62E‍\U0001F4A8 Let’s end it.\n\n1 "
+                   "question: how does it reach your buyer today?")],
+               [_B("\U0001F6F5 I deliver it", "gp.shop.self"),
+                _B("\U0001F69A A courier", "gp.shop.courier"),
+                _B("\U0001F3E0 Buyer collects", "gp.shop.self")]),
+
+ "gp.shop.self": _S([_i("Then here’s what changes \U0001F447\n\n\U0001F4E3 Your buyer is "
+                        "told the second it’s ready\n\U0001F4CD They pick their own "
+                        "collection point\n\U0001F60C You never chase an address again\n\nFirst "
+                        "parcel is the demonstration.")],
+                    [_C("Start sending", _SEND_URL, "send")],
+                    end="Shops self-serve: no call, no form. <i>Buyer collects</i> gets the "
+                        "same answer with the first line dropped."),
+
+ "gp.shop.courier": _S([_i("Then keep them \U0001F44D We’re the last leg, not a "
+                           "replacement.\n\n\U0001F69A Your courier drops at a locker\n"
+                           "\U0001F512 Your buyer collects when it suits them\n\U0001F60C "
+                           "Nobody waits at home for anybody")],
+                       [_C("See how it works", "pinnedflow.net/handover", "gp.read")],
+                       end="The commonest objection in this lane is <i>I already have "
+                           "somebody</i>, so the first two words answer it before it is "
+                           "raised."),
+
+ "gp.host": _S([_i("Now this is a good one \U0001F44F\n\nA Pinned Pod — the cabinet "
+                   "itself — is about 2 sqm against a wall. Unmanned, and every single "
+                   "person who collects there gets an SMS naming your place \U0001F4E3\n\nWhat "
+                   "would you like to know?")],
+               [_B("\U0001F4B0 What it pays", "gp.host.pay"),
+                _B("\U0001F9F1 What you provide", "gp.host.give"),
+                _B("✍️ Apply", "gp.host.apply")]),
+
+ "gp.host.pay": _S([_i("Two ways \U0001F4B0\n\n1️⃣ A share of every collection, "
+                       "settled monthly\n2️⃣ The footfall — people walking in "
+                       "who had no other reason to\n\nWe send you the collection count each "
+                       "month, so it’s a number you can hold us to rather than a claim we "
+                       "made once.")],
+                   [_B("\U0001F9F1 What you provide", "gp.host.give"),
+                    _B("✍️ Apply", "gp.host.apply")],
+                   end="The only place in the thread where <i>Pod</i> appears, introduced as "
+                       "the cabinet’s name beside the word the host already knows. To a "
+                       "customer it is a parcel locker; to a host it is a product."),
+
+ "gp.host.give": _S([_i("Less than you’d think \U0001F60C\n\n\U0001F9F1 A wall\n"
+                        "\U0001F50C A socket\n\U0001F4CF About 2 sqm\n\nNo staff, no counter, "
+                        "nothing to lock up at night — the Pod handles its own security.")],
+                    [_B("\U0001F4B0 What it pays", "gp.host.pay"),
+                     _B("✍️ Apply", "gp.host.apply"),
+                     _B("\U0001F4AC Talk to a person", "human")]),
+
+ "gp.host.apply": _S([], [_C("Apply to host", "pinnedflow.app/partners",
+                            "gp.host.done")]),
+
+ "gp.host.done": _S([_i("Karibu \U0001F91D We read every one, and you’ll hear from us "
+                        "within one working day, Mon to Sat.")],
+                    end="Somebody deciding about their own premises reads in their own order, "
+                        "so every door stays open: pay, provide and apply all reach each other."),
+
+ # ── 09 · talk to a person ─────────────────────────────────────────────
+ "human": _S([_i("On it \U0001F64C Somebody is picking this up now — usually under five "
+                 "minutes.\n\nWhile you wait, one tap helps them start faster. What’s it "
+                 "about?")],
+             [_B("\U0001F4E6 A parcel", "human.parcel"),
+              _B("\U0001F4B0 Money", "human.money"),
+              _B("\U0001F4AC Something else", "human.other")]),
+
+ "human.money": _S([_h("Grace joined the chat"),
+                    _i("Grace here \U0001F44B I can see the thread — give me the parcel "
+                       "number and I’ll look at the charge myself.")],
+                   end="Anything about money goes to a person, always. The automation never "
+                       "quotes a refund, never reverses a charge and never explains a "
+                       "deduction."),
+
+ "human.parcel": _S([_i("Which one? \U0001F4E6 The number helps, but a description works too.")],
+                    [_T("The one going to Ruiru yesterday", "human.parcel.join")]),
+
+ "human.parcel.join": _S([_h("Grace joined the chat"),
+                          _i("Grace here \U0001F44B I can see two for Ruiru yesterday — "
+                             "is yours the 2kg box?")],
+                         end="The automation gathers context and stops. It never resolves a "
+                             "vague description itself, because being wrong about which parcel "
+                             "is worse than asking."),
+
+ "human.other": _S([_i("Go ahead \U0001F44D One message is enough, and Grace reads all of it.")],
+                   [_T("Do you deliver to Nakuru?", "human.other.join")]),
+
+ "human.other.join": _S([_h("Grace joined the chat")],
+                        end="No menu for the long tail. A free-text box and a person costs "
+                            "less than guessing at a sixth row that is wrong for most people."),
+
+ # out of hours — reachable from the clock toggle on the simulator
+ "human.ooh": _S([_i("We’re here Mon to Sat, 8am to 8pm \U0001F550 It’s 21:40, so "
+                     "nobody’s in.\n\nLeave it here and the first person in reads it at "
+                     "8am. If it’s about a parcel that’s moving, I can answer that "
+                     "right now \U0001F447")],
+                 [_B("\U0001F50E Track it instead", "track.ooh"),
+                  _B("✍️ Leave a message", "human.ooh.msg")]),
+
+ "human.ooh.msg": _S([_i("Go ahead — one message is enough \U0001F44D")],
+                     [_T("PF-7T1C4 was charged twice", "human.ooh.done")]),
+
+ "human.ooh.done": _S([_i("Got it ✅ A person reads this at 8am and replies here. Lala "
+                          "salama \U0001F319")],
+                      end="Logged, with one acknowledgement and no auto-reply in between "
+                          "— two would be noise. The sign-off is the only Kiswahili here "
+                          "besides Karibu, and it is there because of the hour."),
+
+ "track.ooh": _S([_i("I can do this one at any hour \U0001F319\n\n1 step: send me the parcel "
+                     "number.")],
+                 [_T("PF-4K2M9", "track.ooh.found")]),
+
+ "track.ooh.found": _S([_i("Found it ✅ In locker 12 at Ngong Road since 19:40. Collect by "
+                           "7pm tomorrow.\n\nSleep well \U0001F60C")],
+                       end="The out-of-hours escape hatch, and the reason the track row exists "
+                           "at all. The one thing the thread can honestly do at 2am is say "
+                           "where the parcel is — so that is the one thing it offers."),
+})
+
+# Every edge must land somewhere real, or the walkthrough dead-ends silently.
+# The simulator's clock toggle reroutes the human lane after 20:00. That is a
+# real edge in the conversation, so it is declared here rather than living
+# only in the page's JavaScript — otherwise the reachability check below sees
+# four orphan screens and it would be right to.
+WA_SIM["human"]["ooh"] = "human.ooh"
+
+for _k, _n in WA_SIM.items():
+    assert all("t" in _m for _m in _n["msgs"]), \
+        "%s: an option was passed as a message" % _k
+    assert all("k" in _o for _o in _n["opts"]), \
+        "%s: a message was passed as an option" % _k
+
+_missing = sorted(({o["to"] for n in WA_SIM.values() for o in n["opts"]}
+                   | {n["ooh"] for n in WA_SIM.values() if n.get("ooh")})
+                  - set(WA_SIM))
+assert not _missing, "WA_SIM edges point nowhere: %s" % _missing
+
+WA_SIM_LANES = [
+    ("send",  "05", "\U0001F4E6 Send a parcel"),
+    ("near",  "06", "\U0001F4CD Lockers near me"),
+    ("track", "07", "\U0001F50E Track my parcel"),
+    ("gp",    "08", "\U0001F91D Get Pinned"),
+    ("human", "09", "\U0001F4AC Talk to a person"),
+]
